@@ -40,82 +40,57 @@
   }
 }
 
-.hero-photo-stage {
+.hero-media,
+.hero-poster,
+.hero-video {
   background: #1a110e;
 }
 
-.hero-photo {
-  object-position: 45% 58%;
-  transform: scale(1.06);
-  transform-origin: 48% 60%;
-  animation: hero-kenburns 32s ease-in-out infinite alternate;
-  will-change: transform;
+.hero-poster {
+  object-position: 48% 58%;
+}
+
+.hero-video {
+  object-position: center center;
+}
+
+.hero-video-stage {
+  aspect-ratio: 9 / 16;
 }
 
 .hero-scrim {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(28, 16, 12, 0.42) 0%,
-      rgba(28, 16, 12, 0.08) 18%,
-      rgba(28, 16, 12, 0.04) 34%,
-      rgba(26, 15, 12, 0.42) 52%,
-      rgba(22, 13, 10, 0.88) 72%,
-      rgba(18, 11, 9, 0.96) 100%
-    ),
-    linear-gradient(
-      90deg,
-      rgba(42, 22, 16, 0.28) 0%,
-      rgba(42, 22, 16, 0.1) 42%,
-      rgba(42, 22, 16, 0.02) 100%
-    );
+  background: linear-gradient(
+    90deg,
+    rgba(22, 13, 10, 0.82) 0%,
+    rgba(22, 13, 10, 0.62) 28%,
+    rgba(22, 13, 10, 0.28) 46%,
+    rgba(22, 13, 10, 0.04) 62%,
+    transparent 74%
+  );
 }
 
-@keyframes hero-kenburns {
-  from {
-    transform: scale(1.08) translate3d(0.4%, 0.6%, 0);
+@media (max-width: 767px) {
+  .hero-video-stage {
+    aspect-ratio: auto;
+    height: calc(100svh - 4.25rem - 5.5rem);
   }
-  to {
-    transform: scale(1.18) translate3d(-1.8%, -1.4%, 0);
+
+  .hero-poster,
+  .hero-video {
+    object-fit: contain;
+    object-position: center center;
+    background: #1a110e;
   }
 }
 
-@media (min-width: 640px) {
-  .hero-photo {
-    object-position: 44% 58%;
-    transform-origin: 46% 56%;
-  }
-
-  .hero-scrim {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(28, 16, 12, 0.4) 0%,
-        rgba(28, 16, 12, 0.08) 22%,
-        rgba(28, 16, 12, 0.06) 42%,
-        rgba(26, 15, 12, 0.5) 68%,
-        rgba(20, 12, 10, 0.86) 100%
-      ),
-      linear-gradient(
-        90deg,
-        rgba(42, 22, 16, 0.34) 0%,
-        rgba(42, 22, 16, 0.12) 38%,
-        rgba(42, 22, 16, 0.02) 100%
-      );
-  }
-}
-
-@media (min-width: 1024px) {
-  .hero-photo {
-    object-position: 43% 60%;
-    transform-origin: 45% 56%;
+@media (min-width: 768px) {
+  .hero-video-stage {
+    aspect-ratio: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-photo {
-    animation: none;
-    transform: none;
-    will-change: auto;
+  .hero-video {
+    display: none;
   }
 }

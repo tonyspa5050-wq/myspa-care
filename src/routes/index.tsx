@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { HeroPhoto } from "@/components/hero-photo";
+import { HeroMedia } from "@/components/hero-media";
 import {
   CATEGORIES,
   POLICY_POINTS,
@@ -245,94 +245,96 @@ function Home() {
       ) : null}
 
       <main id="top">
-        <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-[#1a110e]">
-          <HeroPhoto />
-          <div className="hero-scrim pointer-events-none absolute inset-0" />
-          <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 pt-[38svh] pb-28 sm:px-6 sm:pt-28 sm:pb-16 lg:pb-14">
-            <p className="text-xs font-medium tracking-[0.22em] text-[#f0c9a0] uppercase">
-              {SALON.city}
-            </p>
-            <h1 className="mt-2 max-w-3xl font-display text-[2rem] leading-[1.05] font-medium tracking-tight text-[#fffaf6] sm:mt-3 sm:text-5xl lg:text-6xl">
-              Welcome to CT Nails
-              <span className="block text-[#f0c9a0] italic">& Spa</span>
-            </h1>
-            <p className="mt-3 hidden max-w-xl text-sm leading-relaxed text-[#f6ebe3] sm:mt-4 sm:block sm:text-base">
-              Downtown Barnesville, with nails, skincare, lashes, brows, and more. Shop by category,
-              add the services you want, and send one request.
-            </p>
-            <p className="mt-2 text-sm text-[#f6ebe3] sm:hidden">
-              Nails, skincare, lashes, brows, and more in downtown Barnesville.
-            </p>
+        <section className="bg-[#1a110e] pt-[4.25rem]">
+          <div className="relative md:aspect-[16/9]">
+            <div className="hero-video-stage relative w-full md:absolute md:inset-0">
+              <HeroMedia />
+              <div className="hero-scrim pointer-events-none absolute inset-0 hidden md:block" />
+            </div>
 
-            <div className="mt-4 hidden max-w-xl gap-2 text-sm text-[#f6ebe3] sm:grid">
-              <a className="inline-flex items-start gap-2" href={SALON.maps}>
-                <MapPin className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
-                <span>{SALON.address}</span>
-              </a>
-              <p className="inline-flex items-start gap-2">
-                <Clock3 className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
-                <span>
-                  <span className="font-medium text-[#fffaf6]">{SALON.hours}.</span> Walk-ins
-                  welcome.
-                </span>
+            <div className="relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(36rem,48%)] md:flex-col md:justify-center md:bg-transparent md:px-8 md:pt-8 md:pb-8 lg:px-10">
+              <p className="text-xs font-medium tracking-[0.22em] text-[#f0c9a0] uppercase">
+                {SALON.city}
               </p>
-              <a className="inline-flex items-center gap-2" href={`tel:${SALON.phoneTel}`}>
-                <Phone className="size-4 text-[#f0c9a0]" aria-hidden />
-                {SALON.phoneDisplay}
-              </a>
-            </div>
+              <h1 className="mt-2 max-w-xl font-display text-[2rem] leading-[1.05] font-medium tracking-tight text-[#fffaf6] md:mt-3 md:text-[2.65rem] lg:text-5xl">
+                Welcome to CT Nails
+                <span className="block text-[#f0c9a0] italic">& Spa</span>
+              </h1>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#f6ebe3] md:mt-4 md:text-base">
+                Downtown Barnesville, with nails, skincare, lashes, brows, and more. Shop by
+                category, add the services you want, and send one request.
+              </p>
 
-            <div className="mt-4 flex flex-wrap gap-2 sm:mt-6">
-              <a
-                href="#shop"
-                className="inline-flex min-h-12 items-center rounded-full bg-wine px-5 text-sm font-medium text-on-wine"
-                onClick={() => openView("home")}
-              >
-                Shop services
-              </a>
-              <a
-                href="#book"
-                className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-5 text-sm font-medium text-[#fffaf6] backdrop-blur-sm"
-              >
-                Request a time
-              </a>
-              <a
-                href={SALON.facebook}
-                className="hidden min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-5 text-sm text-[#fffaf6] backdrop-blur-sm sm:inline-flex"
-              >
-                Facebook
-              </a>
-            </div>
-
-            {view === "home" && !searching ? (
-              <div className="mt-5 sm:mt-8">
-                <p className="text-xs font-medium tracking-[0.18em] text-[#f0c9a0] uppercase">
-                  Shop by category
+              <div className="mt-4 grid max-w-md gap-2 text-sm text-[#f6ebe3]">
+                <a className="inline-flex items-start gap-2" href={SALON.maps}>
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
+                  <span>{SALON.address}</span>
+                </a>
+                <p className="inline-flex items-start gap-2">
+                  <Clock3 className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
+                  <span>
+                    <span className="font-medium text-[#fffaf6]">{SALON.hours}.</span> Walk-ins
+                    welcome.
+                  </span>
                 </p>
-                <div
-                  className="mt-3 flex max-w-full flex-wrap gap-2"
-                  aria-label="Browse categories"
-                >
-                  {CATEGORIES.map((category) => (
-                    <button
-                      key={category.id}
-                      type="button"
-                      onClick={() => openView(category.id)}
-                      className="rounded-full border border-white/30 bg-[#fffaf6]/92 px-3 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm sm:px-3.5 sm:py-2.5"
-                    >
-                      {category.title}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => openView(PRODUCTS_CATEGORY.id)}
-                    className="rounded-full border border-white/30 bg-[#fffaf6]/92 px-3 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm sm:px-3.5 sm:py-2.5"
-                  >
-                    Products
-                  </button>
-                </div>
+                <a className="inline-flex items-center gap-2" href={`tel:${SALON.phoneTel}`}>
+                  <Phone className="size-4 text-[#f0c9a0]" aria-hidden />
+                  {SALON.phoneDisplay}
+                </a>
               </div>
-            ) : null}
+
+              <div className="mt-5 flex flex-wrap gap-2">
+                <a
+                  href="#shop"
+                  className="inline-flex min-h-12 items-center rounded-full bg-wine px-5 text-sm font-medium text-on-wine"
+                  onClick={() => openView("home")}
+                >
+                  Shop services
+                </a>
+                <a
+                  href="#book"
+                  className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-5 text-sm font-medium text-[#fffaf6] backdrop-blur-sm"
+                >
+                  Request a time
+                </a>
+                <a
+                  href={SALON.facebook}
+                  className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-5 text-sm text-[#fffaf6] backdrop-blur-sm"
+                >
+                  Facebook
+                </a>
+              </div>
+
+              {view === "home" && !searching ? (
+                <div className="mt-6">
+                  <p className="text-xs font-medium tracking-[0.18em] text-[#f0c9a0] uppercase">
+                    Shop by category
+                  </p>
+                  <div
+                    className="mt-3 flex max-w-full flex-wrap gap-2"
+                    aria-label="Browse categories"
+                  >
+                    {CATEGORIES.map((category) => (
+                      <button
+                        key={category.id}
+                        type="button"
+                        onClick={() => openView(category.id)}
+                        className="rounded-full border border-white/30 bg-[#fffaf6]/92 px-3 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm md:px-3.5 md:py-2.5"
+                      >
+                        {category.title}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => openView(PRODUCTS_CATEGORY.id)}
+                      className="rounded-full border border-white/30 bg-[#fffaf6]/92 px-3 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm md:px-3.5 md:py-2.5"
+                    >
+                      Products
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
           </div>
         </section>
 
