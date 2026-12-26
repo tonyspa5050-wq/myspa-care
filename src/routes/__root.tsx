@@ -13,7 +13,8 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content: "Service menu for CT Nails & Spa in Barnesville. See prices and request a visit.",
+        content:
+          "CT Nails & Spa in Barnesville, GA. Shop nails, skincare, lashes, brows, waxing, and request a visit. Open 9:00 AM – 6:00 PM.",
       },
       { name: "theme-color", content: "#9b1c2e" },
     ],

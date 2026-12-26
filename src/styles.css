@@ -8,6 +8,7 @@
   --color-line: #e3d5c8;
   --color-wine: #9b1c2e;
   --color-on-wine: #fffaf6;
+  --color-wine-soft: #f6e7e4;
   --font-sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --radius-card: 1.25rem;
@@ -19,9 +20,26 @@
     cursor: pointer;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    background: var(--color-bg);
+    background:
+      radial-gradient(1200px 500px at 10% -10%, rgba(155, 28, 46, 0.08), transparent 55%),
+      radial-gradient(900px 420px at 100% 0%, rgba(196, 154, 108, 0.16), transparent 50%),
+      var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.hero-video-frame video {
+  background: #120e0d;
 }
