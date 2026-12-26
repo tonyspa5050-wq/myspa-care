@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { HeroVideo } from "@/components/hero-video";
+import { HeroPhoto } from "@/components/hero-photo";
 import {
   CATEGORIES,
   POLICY_POINTS,
@@ -49,6 +49,7 @@ function Home() {
   const [copied, setCopied] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const needle = query.trim().toLowerCase();
   const activeCategory = view !== "home" && view !== PRODUCTS_CATEGORY.id ? categoryById(view) : undefined;
@@ -78,6 +79,15 @@ function Home() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 28);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   function scrollToShop() {
     window.requestAnimationFrame(() => {
@@ -124,17 +134,28 @@ function Home() {
 
   return (
     <div className="min-h-dvh text-ink">
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-bg/90 backdrop-blur-md">
+      <header
+        className={`fixed inset-x-0 top-0 z-30 border-b backdrop-blur-md transition-colors ${
+          scrolled
+            ? "border-line/80 bg-bg/90 text-ink"
+            : "border-white/10 bg-[#1c120e]/40 text-[#fffaf6]"
+        }`}
+      >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <a href="#top" className="font-display text-lg leading-none tracking-tight sm:text-xl">
-            CT Nails <span className="text-wine italic">& Spa</span>
+            CT Nails{" "}
+            <span className={scrolled ? "text-wine italic" : "text-[#f0c9a0] italic"}>& Spa</span>
           </a>
           <div className="flex items-center gap-2">
             <a
               href={`tel:${SALON.phoneTel}`}
-              className="hidden min-h-11 items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-medium sm:inline-flex"
+              className={`hidden min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium sm:inline-flex ${
+                scrolled
+                  ? "border-line bg-paper"
+                  : "border-white/25 bg-white/10 text-[#fffaf6]"
+              }`}
             >
-              <Phone className="size-4 text-wine" aria-hidden />
+              <Phone className={`size-4 ${scrolled ? "text-wine" : "text-[#f0c9a0]"}`} aria-hidden />
               {SALON.phoneDisplay}
             </a>
             <a
@@ -145,7 +166,9 @@ function Home() {
             </a>
             <button
               type="button"
-              className="inline-flex size-11 items-center justify-center rounded-full bg-ink text-paper shadow-sm"
+              className={`inline-flex size-11 items-center justify-center rounded-full shadow-sm ${
+                scrolled ? "bg-ink text-paper" : "bg-[#fffaf6] text-ink"
+              }`}
               aria-expanded={menuOpen}
               aria-controls="corner-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -222,79 +245,44 @@ function Home() {
       ) : null}
 
       <main id="top">
-        <section className="mx-auto grid min-w-0 max-w-6xl items-start gap-6 px-4 pt-5 pb-6 sm:px-6 lg:grid-cols-[auto_1fr] lg:gap-12 lg:pt-8 lg:pb-12">
-          <HeroVideo />
-
-          <div className="min-w-0 lg:hidden">
-            {view === "home" && !searching ? (
-              <>
-                <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">
-                  Shop by category
-                </p>
-                <div
-                  className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1"
-                  aria-label="Browse categories"
-                >
-                  {CATEGORIES.map((category) => (
-                    <button
-                      key={category.id}
-                      type="button"
-                      onClick={() => openView(category.id)}
-                      className="shrink-0 rounded-full border border-line bg-paper px-3 py-2 text-sm whitespace-nowrap"
-                    >
-                      {category.title}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => openView(PRODUCTS_CATEGORY.id)}
-                    className="shrink-0 rounded-full border border-line bg-paper px-3 py-2 text-sm whitespace-nowrap"
-                  >
-                    Products
-                  </button>
-                </div>
-              </>
-            ) : null}
-            <h1 className="mt-5 font-display text-3xl leading-tight font-medium tracking-tight">
-              Welcome to CT Nails <span className="text-wine italic">& Spa</span>
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Open Nails for a pedicure, or jump to skincare, lashes, brows, and more.
+        <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-[#1a110e]">
+          <HeroPhoto />
+          <div className="hero-scrim pointer-events-none absolute inset-0" />
+          <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 pt-[38svh] pb-28 sm:px-6 sm:pt-28 sm:pb-16 lg:pb-14">
+            <p className="text-xs font-medium tracking-[0.22em] text-[#f0c9a0] uppercase">
+              {SALON.city}
             </p>
-            {view === "home" && !searching ? <CategoryGrid onOpen={openView} /> : null}
-          </div>
-
-          <div className="hidden min-w-0 lg:block">
-            <p className="text-xs font-medium tracking-[0.2em] text-wine uppercase">{SALON.city}</p>
-            <h1 className="mt-3 font-display text-5xl leading-[1.05] font-medium tracking-tight xl:text-6xl">
+            <h1 className="mt-2 max-w-3xl font-display text-[2rem] leading-[1.05] font-medium tracking-tight text-[#fffaf6] sm:mt-3 sm:text-5xl lg:text-6xl">
               Welcome to CT Nails
-              <span className="block text-wine italic">& Spa</span>
+              <span className="block text-[#f0c9a0] italic">& Spa</span>
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-              Shop the menu by category, add the services you want, and send one request. Walk-ins
-              are welcome, and our esthetician can help you choose in person.
+            <p className="mt-3 hidden max-w-xl text-sm leading-relaxed text-[#f6ebe3] sm:mt-4 sm:block sm:text-base">
+              Downtown Barnesville, with nails, skincare, lashes, brows, and more. Shop by category,
+              add the services you want, and send one request.
+            </p>
+            <p className="mt-2 text-sm text-[#f6ebe3] sm:hidden">
+              Nails, skincare, lashes, brows, and more in downtown Barnesville.
             </p>
 
-            <div className="mt-5 grid gap-2 text-sm text-muted">
+            <div className="mt-4 hidden max-w-xl gap-2 text-sm text-[#f6ebe3] sm:grid">
               <a className="inline-flex items-start gap-2" href={SALON.maps}>
-                <MapPin className="mt-0.5 size-4 shrink-0 text-wine" aria-hidden />
+                <MapPin className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
                 <span>{SALON.address}</span>
               </a>
               <p className="inline-flex items-start gap-2">
-                <Clock3 className="mt-0.5 size-4 shrink-0 text-wine" aria-hidden />
+                <Clock3 className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
                 <span>
-                  <span className="font-medium text-ink">{SALON.hours}.</span> {SALON.hoursNote}
+                  <span className="font-medium text-[#fffaf6]">{SALON.hours}.</span> Walk-ins
+                  welcome.
                 </span>
               </p>
               <a className="inline-flex items-center gap-2" href={`tel:${SALON.phoneTel}`}>
-                <Phone className="size-4 text-wine" aria-hidden />
+                <Phone className="size-4 text-[#f0c9a0]" aria-hidden />
                 {SALON.phoneDisplay}
               </a>
             </div>
 
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">{SALON.priceNote}</p>
-
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2 sm:mt-6">
               <a
                 href="#shop"
                 className="inline-flex min-h-12 items-center rounded-full bg-wine px-5 text-sm font-medium text-on-wine"
@@ -304,45 +292,55 @@ function Home() {
               </a>
               <a
                 href="#book"
-                className="inline-flex min-h-12 items-center rounded-full border border-line bg-paper px-5 text-sm font-medium"
+                className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-5 text-sm font-medium text-[#fffaf6] backdrop-blur-sm"
               >
                 Request a time
               </a>
               <a
                 href={SALON.facebook}
-                className="inline-flex min-h-12 items-center rounded-full border border-line bg-paper px-5 text-sm"
+                className="hidden min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-5 text-sm text-[#fffaf6] backdrop-blur-sm sm:inline-flex"
               >
                 Facebook
               </a>
             </div>
 
-            <div className="mt-8">
-              <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">
-                Shop by category
-              </p>
-              <CategoryGrid onOpen={openView} compact />
-            </div>
+            {view === "home" && !searching ? (
+              <div className="mt-5 sm:mt-8">
+                <p className="text-xs font-medium tracking-[0.18em] text-[#f0c9a0] uppercase">
+                  Shop by category
+                </p>
+                <div
+                  className="mt-3 flex max-w-full flex-wrap gap-2"
+                  aria-label="Browse categories"
+                >
+                  {CATEGORIES.map((category) => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => openView(category.id)}
+                      className="rounded-full border border-white/30 bg-[#fffaf6]/92 px-3 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm sm:px-3.5 sm:py-2.5"
+                    >
+                      {category.title}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => openView(PRODUCTS_CATEGORY.id)}
+                    className="rounded-full border border-white/30 bg-[#fffaf6]/92 px-3 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm sm:px-3.5 sm:py-2.5"
+                  >
+                    Products
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pb-6 lg:hidden">
-          <div className="grid gap-2 text-sm text-muted">
-            <a className="inline-flex items-start gap-2" href={SALON.maps}>
-              <MapPin className="mt-0.5 size-4 shrink-0 text-wine" aria-hidden />
-              <span>{SALON.address}</span>
-            </a>
-            <p className="inline-flex items-start gap-2">
-              <Clock3 className="mt-0.5 size-4 shrink-0 text-wine" aria-hidden />
-              <span>
-                <span className="font-medium text-ink">{SALON.hours}.</span> {SALON.hoursNote}
-              </span>
-            </p>
-            <a className="inline-flex items-center gap-2" href={`tel:${SALON.phoneTel}`}>
-              <Phone className="size-4 text-wine" aria-hidden />
-              {SALON.phoneDisplay}
-            </a>
+        <section className="border-b border-line/80 bg-bg">
+          <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
+            <p className="text-sm leading-relaxed text-muted">{SALON.hoursNote}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{SALON.priceNote}</p>
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-muted">{SALON.priceNote}</p>
         </section>
 
         <section id="shop" className="scroll-mt-24 border-t border-line/80 bg-paper/50">
@@ -386,9 +384,12 @@ function Home() {
                 onToggle={toggle}
               />
             ) : (
-              <p className="mt-8 text-sm text-muted">
-                Choose a category above to see services and prices.
-              </p>
+              <div className="mt-8">
+                <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">
+                  Shop by category
+                </p>
+                <CategoryGrid onOpen={openView} />
+              </div>
             )}
           </div>
         </section>
