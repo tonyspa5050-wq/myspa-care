@@ -245,14 +245,14 @@ function Home() {
       ) : null}
 
       <main id="top">
-        <section className="bg-[#1a110e] pt-[4.25rem]">
-          <div className="relative md:aspect-[16/9]">
+        <section className="bg-[#1a110e] pt-[4.75rem]">
+          <div className="hero-frame relative">
             <div className="hero-video-stage relative w-full md:absolute md:inset-0">
               <HeroMedia />
               <div className="hero-scrim pointer-events-none absolute inset-0 hidden md:block" />
             </div>
 
-            <div className="relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(36rem,48%)] md:flex-col md:justify-center md:bg-transparent md:px-8 md:pt-8 md:pb-8 lg:px-10">
+            <div className="hero-copy relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(36rem,48%)] md:flex-col md:justify-center md:bg-transparent md:px-8 md:pt-8 md:pb-8 lg:px-10">
               <p className="text-xs font-medium tracking-[0.22em] text-[#f0c9a0] uppercase">
                 {SALON.city}
               </p>
@@ -260,12 +260,12 @@ function Home() {
                 Welcome to CT Nails
                 <span className="block text-[#f0c9a0] italic">& Spa</span>
               </h1>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#f6ebe3] md:mt-4 md:text-base">
+              <p className="hero-copy-lead mt-3 max-w-md text-sm leading-relaxed text-[#f6ebe3] md:mt-4 md:text-base">
                 Downtown Barnesville, with nails, skincare, lashes, brows, and more. Shop by
                 category, add the services you want, and send one request.
               </p>
 
-              <div className="mt-4 grid max-w-md gap-2 text-sm text-[#f6ebe3]">
+              <div className="hero-copy-meta mt-4 grid max-w-md gap-2 text-sm text-[#f6ebe3]">
                 <a className="inline-flex items-start gap-2" href={SALON.maps}>
                   <MapPin className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
                   <span>{SALON.address}</span>
@@ -283,7 +283,7 @@ function Home() {
                 </a>
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="hero-copy-actions mt-5 flex flex-wrap gap-2">
                 <a
                   href="#shop"
                   className="inline-flex min-h-12 items-center rounded-full bg-wine px-5 text-sm font-medium text-on-wine"
@@ -306,7 +306,7 @@ function Home() {
               </div>
 
               {view === "home" && !searching ? (
-                <div className="mt-6">
+                <div className="hero-copy-cats mt-6">
                   <p className="text-xs font-medium tracking-[0.18em] text-[#f0c9a0] uppercase">
                     Shop by category
                   </p>
