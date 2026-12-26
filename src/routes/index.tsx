@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Clock3,
@@ -24,6 +24,13 @@ import {
   type SelectedService,
   type ServiceItem,
 } from "@/data/salon";
+import {
+  buildRequestSummary,
+  hasBookingErrors,
+  submitBookingRequest,
+  validateBooking,
+  type BookingErrors,
+} from "@/lib/booking-request";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -35,6 +42,7 @@ function Home() {
   const [selected, setSelected] = useState<SelectedService[]>([]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [day, setDay] = useState("");
   const [time, setTime] = useState<(typeof TIMES)[number]>("Morning");
   const [note, setNote] = useState("");
@@ -93,22 +101,16 @@ function Home() {
     setCopied(false);
   }
 
-  const request = [
-    `Hello ${SALON.name}, I would like to book:`,
-    selected.length
-      ? selected
-          .map((item) => `- ${item.name} (${item.price})${item.deposit ? ` — ${item.deposit}` : ""}`)
-          .join("\n")
-      : "- (please help me choose)",
-    `Name: ${name || "—"}`,
-    `Phone: ${phone || "—"}`,
-    `Day: ${day || "—"}`,
-    `Time: ${time}`,
-    note.trim() ? `Note: ${note.trim()}` : "",
-    agreed ? "Policy: I have read and accept the booking policy." : "",
-  ]
-    .filter((line) => line !== "")
-    .join("\n");
+  const request = buildRequestSummary({
+    name,
+    phone,
+    email,
+    day,
+    time,
+    note,
+    agreed,
+    selected,
+  });
 
   async function copyRequest() {
     if (!agreed) return;
@@ -396,6 +398,7 @@ function Home() {
             selected={selected}
             name={name}
             phone={phone}
+            email={email}
             day={day}
             time={time}
             note={note}
@@ -408,6 +411,7 @@ function Home() {
             }}
             onName={setName}
             onPhone={setPhone}
+            onEmail={setEmail}
             onDay={setDay}
             onTime={setTime}
             onNote={setNote}
@@ -727,6 +731,7 @@ function BookingPanel({
   selected,
   name,
   phone,
+  email,
   day,
   time,
   note,
@@ -736,6 +741,7 @@ function BookingPanel({
   onToggleId,
   onName,
   onPhone,
+  onEmail,
   onDay,
   onTime,
   onNote,
@@ -746,6 +752,7 @@ function BookingPanel({
   selected: SelectedService[];
   name: string;
   phone: string;
+  email: string;
   day: string;
   time: (typeof TIMES)[number];
   note: string;
@@ -755,6 +762,7 @@ function BookingPanel({
   onToggleId: (id: string) => void;
   onName: (value: string) => void;
   onPhone: (value: string) => void;
+  onEmail: (value: string) => void;
   onDay: (value: string) => void;
   onTime: (value: (typeof TIMES)[number]) => void;
   onNote: (value: string) => void;
@@ -762,6 +770,67 @@ function BookingPanel({
   onCopy: () => void;
   onResetCopied: () => void;
 }) {
+  const [honey, setHoney] = useState("");
+  const [errors, setErrors] = useState<BookingErrors>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const sending = status === "sending";
+
+  function clearFieldError(field: keyof BookingErrors) {
+    setErrors((current) => {
+      if (!current[field] && !(field !== "contact" && current.contact)) return current;
+      const next = { ...current };
+      delete next[field];
+      if (field === "name" || field === "email") delete next.contact;
+      return next;
+    });
+    if (status === "error") setStatus("idle");
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending) return;
+
+    const fields = { name, phone, email, day, time, note, agreed, selected, honey };
+    const nextErrors = validateBooking(fields);
+    setErrors(nextErrors);
+    if (hasBookingErrors(nextErrors)) {
+      setStatus("idle");
+      return;
+    }
+
+    setStatus("sending");
+    try {
+      await submitBookingRequest(fields);
+      setStatus("success");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  if (status === "success") {
+    return (
+      <section id="book" className="scroll-mt-24 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
+        <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Your visit</p>
+        <h2 className="mt-2 font-display text-3xl font-medium">Request sent</h2>
+        <div className="mt-5 rounded-xl bg-bg p-5 text-sm leading-relaxed">
+          <p className="font-medium text-ink">
+            Your request was sent to {SALON.name}. The salon will reach out to confirm.
+          </p>
+          <p className="mt-2 text-muted">
+            This does not charge a card. If you need the salon sooner, call {SALON.phoneDisplay}.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setStatus("idle")}
+          className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-wine px-5 font-medium text-on-wine"
+        >
+          Edit or send another request
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section id="book" className="scroll-mt-24 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
       <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Your visit</p>
@@ -791,132 +860,224 @@ function BookingPanel({
         </p>
       )}
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
-          Name
-          <input
-            value={name}
+      <form className="relative mt-5" onSubmit={onSubmit} noValidate>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm">
+            Name
+            <input
+              value={name}
+              onChange={(event) => {
+                onName(event.target.value);
+                onResetCopied();
+                clearFieldError("name");
+              }}
+              className={`mt-1 w-full rounded-xl border bg-bg px-3 py-3 outline-none focus:border-wine ${
+                errors.name ? "border-wine" : "border-line"
+              }`}
+              autoComplete="name"
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "booking-name-error" : undefined}
+            />
+            {errors.name ? (
+              <span id="booking-name-error" className="mt-1 block text-sm text-wine">
+                {errors.name}
+              </span>
+            ) : null}
+          </label>
+          <label className="block text-sm">
+            Phone
+            <input
+              value={phone}
+              onChange={(event) => {
+                onPhone(event.target.value);
+                onResetCopied();
+                clearFieldError("contact");
+              }}
+              className={`mt-1 w-full rounded-xl border bg-bg px-3 py-3 outline-none focus:border-wine ${
+                errors.contact && !phone.trim() && !email.trim() ? "border-wine" : "border-line"
+              }`}
+              inputMode="tel"
+              autoComplete="tel"
+              aria-invalid={Boolean(errors.contact)}
+              aria-describedby={errors.contact ? "booking-contact-error" : undefined}
+            />
+          </label>
+          <label className="block text-sm">
+            Email <span className="text-muted">(optional)</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => {
+                onEmail(event.target.value);
+                onResetCopied();
+                clearFieldError("email");
+              }}
+              className={`mt-1 w-full rounded-xl border bg-bg px-3 py-3 outline-none focus:border-wine ${
+                errors.email || (errors.contact && !phone.trim() && !email.trim())
+                  ? "border-wine"
+                  : "border-line"
+              }`}
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email || errors.contact)}
+              aria-describedby={
+                errors.email
+                  ? "booking-email-error"
+                  : errors.contact
+                    ? "booking-contact-error"
+                    : undefined
+              }
+            />
+            {errors.email ? (
+              <span id="booking-email-error" className="mt-1 block text-sm text-wine">
+                {errors.email}
+              </span>
+            ) : null}
+          </label>
+          <label className="block text-sm">
+            Day you want
+            <input
+              value={day}
+              onChange={(event) => {
+                onDay(event.target.value);
+                onResetCopied();
+              }}
+              placeholder="Friday afternoon"
+              className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
+            />
+          </label>
+          <label className="block text-sm">
+            Time of day
+            <select
+              value={time}
+              onChange={(event) => {
+                onTime(event.target.value as (typeof TIMES)[number]);
+                onResetCopied();
+              }}
+              className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
+            >
+              {TIMES.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {errors.contact ? (
+          <p id="booking-contact-error" className="mt-2 text-sm text-wine">
+            {errors.contact}
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Add a phone number or email so the salon can reach you.</p>
+        )}
+
+        <label className="mt-3 block text-sm">
+          Note for the salon
+          <textarea
+            value={note}
             onChange={(event) => {
-              onName(event.target.value);
+              onNote(event.target.value);
               onResetCopied();
             }}
-            className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
-            autoComplete="name"
+            rows={3}
+            className="mt-1 w-full resize-y rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
           />
         </label>
-        <label className="block text-sm">
-          Phone
-          <input
-            value={phone}
-            onChange={(event) => {
-              onPhone(event.target.value);
-              onResetCopied();
-            }}
-            className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
-            inputMode="tel"
-            autoComplete="tel"
-          />
-        </label>
-        <label className="block text-sm">
-          Day you want
-          <input
-            value={day}
-            onChange={(event) => {
-              onDay(event.target.value);
-              onResetCopied();
-            }}
-            placeholder="Friday afternoon"
-            className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
-          />
-        </label>
-        <label className="block text-sm">
-          Time of day
-          <select
-            value={time}
-            onChange={(event) => {
-              onTime(event.target.value as (typeof TIMES)[number]);
-              onResetCopied();
-            }}
-            className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
-          >
-            {TIMES.map((option) => (
-              <option key={option}>{option}</option>
+
+        <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+          <label>
+            Leave this blank
+            <input
+              type="text"
+              name="_honey"
+              value={honey}
+              onChange={(event) => setHoney(event.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </label>
+        </div>
+
+        <div className="mt-5 rounded-xl bg-bg p-4 text-sm leading-relaxed">
+          <h3 className="font-display text-xl font-medium">Spa Policy</h3>
+          <p className="mt-2 text-muted">
+            Our Spa policy may require a deposit to protect a reserved time from no-shows and
+            last-minute cancellations. These terms are shown and you agree before the visit is booked.
+          </p>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
+            {POLICY_POINTS.map((point) => (
+              <li key={point}>{point}</li>
             ))}
-          </select>
+          </ul>
+        </div>
+
+        <label className="mt-4 flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(event) => {
+              onAgreed(event.target.checked);
+              onResetCopied();
+              clearFieldError("agreed");
+            }}
+            className="mt-1 size-5 shrink-0 accent-wine"
+            aria-invalid={Boolean(errors.agreed)}
+            aria-describedby={errors.agreed ? "booking-policy-error" : undefined}
+          />
+          <span>I have read this policy and I agree to it before this visit is booked.</span>
         </label>
-      </div>
+        {errors.agreed ? (
+          <p id="booking-policy-error" className="mt-2 text-sm text-wine">
+            {errors.agreed}
+          </p>
+        ) : null}
 
-      <label className="mt-3 block text-sm">
-        Note for the salon
-        <textarea
-          value={note}
-          onChange={(event) => {
-            onNote(event.target.value);
-            onResetCopied();
-          }}
-          rows={3}
-          className="mt-1 w-full resize-y rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
-        />
-      </label>
+        <pre className="mt-4 overflow-x-auto rounded-xl bg-bg p-4 text-sm leading-relaxed whitespace-pre-wrap">
+          {request}
+        </pre>
 
-      <div className="mt-5 rounded-xl bg-bg p-4 text-sm leading-relaxed">
-        <h3 className="font-display text-xl font-medium">Spa Policy</h3>
-        <p className="mt-2 text-muted">
-          Our Spa policy may require a deposit to protect a reserved time from no-shows and
-          last-minute cancellations. These terms are shown and you agree before the visit is booked.
-        </p>
-        <ul className="mt-3 list-disc space-y-2 pl-5">
-          {POLICY_POINTS.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </div>
+        {status === "error" ? (
+          <p className="mt-4 rounded-xl bg-wine-soft px-4 py-3 text-sm leading-relaxed text-ink" role="alert">
+            We could not send your request just now. Please use Text the salon or Copy my request so
+            the salon still gets it right away.
+          </p>
+        ) : null}
 
-      <label className="mt-4 flex items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={(event) => {
-            onAgreed(event.target.checked);
-            onResetCopied();
-          }}
-          className="mt-1 size-5 shrink-0 accent-wine"
-        />
-        <span>I have read this policy and I agree to it before this visit is booked.</span>
-      </label>
-
-      <pre className="mt-4 overflow-x-auto rounded-xl bg-bg p-4 text-sm leading-relaxed whitespace-pre-wrap">
-        {request}
-      </pre>
-
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <button
-          type="button"
-          onClick={onCopy}
-          disabled={!agreed}
-          className="min-h-12 rounded-full bg-wine px-5 font-medium text-on-wine disabled:opacity-40"
-        >
-          {copied ? "Copied" : "Copy my request"}
-        </button>
-        {agreed ? (
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <button
+            type="submit"
+            disabled={sending}
+            className="min-h-12 rounded-full bg-wine px-5 font-medium text-on-wine disabled:opacity-40"
+          >
+            {sending ? "Sending…" : "Send request"}
+          </button>
+          <button
+            type="button"
+            onClick={onCopy}
+            disabled={!agreed || sending}
+            className="min-h-12 rounded-full border border-line px-5 disabled:opacity-40"
+          >
+            {copied ? "Copied" : "Copy my request"}
+          </button>
+          {agreed && !sending ? (
+            <a
+              href={`sms:${SALON.phoneTel}?&body=${encodeURIComponent(request)}`}
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5"
+            >
+              Text the salon
+            </a>
+          ) : (
+            <span className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5 text-muted">
+              Text the salon
+            </span>
+          )}
           <a
-            href={`sms:${SALON.phoneTel}?&body=${encodeURIComponent(request)}`}
+            href={SALON.facebook}
             className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5"
           >
-            Text the salon
+            Facebook
           </a>
-        ) : (
-          <span className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5 text-muted">
-            Text the salon
-          </span>
-        )}
-        <a
-          href={SALON.facebook}
-          className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5"
-        >
-          Facebook
-        </a>
-      </div>
+        </div>
+      </form>
     </section>
   );
 }
