@@ -1,25 +1,33 @@
-import { SALON, TIMES, type SelectedService } from "../data/salon.ts";
+import { SALON, type SelectedService } from "../data/salon.ts";
+import { publicAppointmentUrl, type SavedAppointment } from "./appointments.ts";
+import {
+  formatDisplayDate,
+  formatDisplayTime,
+  isIsoDate,
+  isSlotTime,
+} from "./salon-time.ts";
 
 export const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/ajax/tonyspa5050@gmail.com";
-
-export type BookingTime = (typeof TIMES)[number];
 
 export type BookingFields = {
   name: string;
   phone: string;
   email: string;
-  day: string;
-  time: BookingTime;
+  date: string;
+  time: string;
   note: string;
   agreed: boolean;
   selected: SelectedService[];
   honey?: string;
+  appointment?: SavedAppointment;
 };
 
 export type BookingErrors = {
   name?: string;
   contact?: string;
   email?: string;
+  date?: string;
+  time?: string;
   agreed?: string;
 };
 
@@ -43,6 +51,14 @@ export function validateBooking(fields: BookingFields): BookingErrors {
     errors.contact = "Please add a phone number or email so the salon can reach you.";
   }
 
+  if (!isIsoDate(fields.date)) {
+    errors.date = "Please pick a date on the calendar.";
+  }
+
+  if (!isSlotTime(fields.time)) {
+    errors.time = "Please pick an open time.";
+  }
+
   if (!fields.agreed) {
     errors.agreed = "Please agree to the Spa Policy before sending your request.";
   }
@@ -51,7 +67,9 @@ export function validateBooking(fields: BookingFields): BookingErrors {
 }
 
 export function hasBookingErrors(errors: BookingErrors) {
-  return Boolean(errors.name || errors.contact || errors.email || errors.agreed);
+  return Boolean(
+    errors.name || errors.contact || errors.email || errors.date || errors.time || errors.agreed,
+  );
 }
 
 export function selectedServicesLabel(selected: SelectedService[]) {
@@ -61,7 +79,21 @@ export function selectedServicesLabel(selected: SelectedService[]) {
     .join("; ");
 }
 
+export function bookingDateLabel(fields: BookingFields) {
+  return isIsoDate(fields.date) ? formatDisplayDate(fields.date) : "—";
+}
+
+export function bookingTimeLabel(fields: BookingFields) {
+  return isSlotTime(fields.time) ? formatDisplayTime(fields.time) : "—";
+}
+
+export function appointmentLinkFor(fields: BookingFields) {
+  if (fields.appointment) return publicAppointmentUrl(fields.appointment);
+  return "";
+}
+
 export function buildRequestSummary(fields: BookingFields) {
+  const appointmentLink = appointmentLinkFor(fields);
   return [
     `Hello ${SALON.name}, I would like to book:`,
     fields.selected.length
@@ -72,8 +104,9 @@ export function buildRequestSummary(fields: BookingFields) {
     `Name: ${fields.name.trim() || "—"}`,
     `Phone: ${fields.phone.trim() || "—"}`,
     `Email: ${fields.email.trim() || "—"}`,
-    `Day: ${fields.day.trim() || "—"}`,
-    `Time: ${fields.time}`,
+    `Date: ${bookingDateLabel(fields)}`,
+    `Time: ${bookingTimeLabel(fields)}`,
+    appointmentLink ? `Appointment: ${appointmentLink}` : "",
     fields.note.trim() ? `Note: ${fields.note.trim()}` : "",
     fields.agreed ? "Policy: I have read and accept the booking policy." : "",
   ]
@@ -81,9 +114,20 @@ export function buildRequestSummary(fields: BookingFields) {
     .join("\n");
 }
 
+export function buildAutoresponse(fields: BookingFields) {
+  return [
+    `Thank you for requesting a time at ${SALON.name}.`,
+    `Date: ${bookingDateLabel(fields)}`,
+    `Time: ${bookingTimeLabel(fields)} Eastern`,
+    `View your appointment: ${appointmentLinkFor(fields) || "https://myspa.care/appointment"}`,
+    `The salon will reach out to confirm. Call ${SALON.phoneDisplay} if you need help.`,
+  ].join("\n");
+}
+
 export function buildFormSubmitPayload(fields: BookingFields) {
   const name = fields.name.trim();
   const email = fields.email.trim();
+  const appointmentLink = appointmentLinkFor(fields);
   const payload: Record<string, string> = {
     _subject: fields.selected.length
       ? `CT Nails & Spa — New Service Request from ${name}`
@@ -95,8 +139,9 @@ export function buildFormSubmitPayload(fields: BookingFields) {
     Phone: fields.phone.trim() || "—",
     Email: email || "—",
     "Selected Services": selectedServicesLabel(fields.selected),
-    "Preferred Day": fields.day.trim() || "—",
-    "Time of Day": fields.time,
+    Date: bookingDateLabel(fields),
+    Time: `${bookingTimeLabel(fields)} Eastern`,
+    "Appointment Link": appointmentLink || "—",
     Note: fields.note.trim() || "—",
     "Spa Policy Agreed": "Yes",
     "Request Summary": buildRequestSummary({ ...fields, agreed: true }),
@@ -104,6 +149,8 @@ export function buildFormSubmitPayload(fields: BookingFields) {
 
   if (email) {
     payload._replyto = email;
+    payload.email = email;
+    payload._autoresponse = buildAutoresponse(fields);
   }
 
   return payload;

@@ -54,6 +54,7 @@ export const SALON = {
   phoneTel: "+14705922011",
   facebook: "https://www.facebook.com/p/CT-Nails-Beauty-Spa-61564225803369/",
   maps: "https://maps.google.com/?q=775+Veterans+Pkwy+Suite+B+Barnesville+GA+30204",
+  timezone: "America/New_York",
   hours: "Open 9:00 AM – 6:00 PM",
   hoursNote:
     "May close at 5:30 PM if no late appointments are scheduled. Walk-ins welcome, first come, first served. Closed only on major national holidays such as Thanksgiving and Christmas.",
@@ -61,8 +62,6 @@ export const SALON = {
     "Online prices are general estimates only and subject to change — final price may be lower or higher depending on nail, hair, and skin condition during an in-person consultation with our esthetician.",
   rimanStore: "https://riman.com/myspa/en-us/bag-management/15956",
 } as const;
-
-export const TIMES = ["Morning", "Midday", "Afternoon", "Late afternoon"] as const;
 
 export const CATEGORIES: Category[] = [
   {
