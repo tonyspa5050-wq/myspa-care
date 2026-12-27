@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Clock3,
   Menu,
   Phone,
   Search,
@@ -309,16 +308,9 @@ function Home() {
                   for Men and Women
                 </span>
                 <span className="hero-headline-hours mt-1.5 block text-center text-[0.95rem] leading-snug font-medium tracking-[0.04em] text-[#f6ebe3] md:text-[1.05rem] lg:text-[1.15rem]">
-                  {SALON.hours}
+                  {SALON.hours} · Walk-ins Welcome
                 </span>
               </h1>
-
-              <div className="hero-copy-meta mt-4 grid max-w-md gap-2 text-sm text-[#f6ebe3]">
-                <p className="inline-flex items-start gap-2">
-                  <Clock3 className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
-                  <span>Walk-ins welcome.</span>
-                </p>
-              </div>
 
               <div className="hero-copy-actions mt-4 flex flex-wrap items-center gap-2 md:flex-nowrap">
                 <Link

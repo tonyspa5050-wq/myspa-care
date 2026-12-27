@@ -46,11 +46,11 @@ describe("homepage header and hero layout", () => {
   it("centers opening hours under for Men and Women", () => {
     assert.match(
       hero,
-      /for Men and Women[\s\S]*hero-headline-hours mt-1\.5 block text-center[\s\S]*\{SALON\.hours\}/,
+      /for Men and Women[\s\S]*hero-headline-hours mt-1\.5 block text-center[\s\S]*\{SALON\.hours\} · Walk-ins Welcome/,
     );
     assert.match(hero, /hero-headline-hours[\s\S]*text-\[0\.95rem\]/);
     assert.ok(hero.indexOf("for Men and Women") < hero.indexOf("hero-headline-hours"));
-    assert.ok(hero.indexOf("hero-headline-hours") < hero.indexOf("Walk-ins"));
+    assert.doesNotMatch(hero, /Walk-ins welcome\./);
   });
 
   it("aligns header controls to the far right of a full-width bar", () => {
@@ -74,10 +74,9 @@ describe("homepage header and hero layout", () => {
   });
 
   it("keeps hours above one hero action row with Our Calendar Now", () => {
-    assert.match(hero, /\{SALON\.hours\}/);
-    assert.match(hero, /Walk-ins/);
+    assert.match(hero, /\{SALON\.hours\} · Walk-ins Welcome/);
     assert.ok(hero.indexOf("hero-headline-hours") < hero.indexOf("hero-copy-actions"));
-    assert.ok(hero.indexOf("Walk-ins") < hero.indexOf("hero-copy-actions"));
+    assert.ok(hero.indexOf("Walk-ins Welcome") < hero.indexOf("hero-copy-actions"));
     assert.match(actions, /Our Calendar Now/);
     assert.match(actions, /Shop services/);
     assert.match(actions, /Request a time/);
