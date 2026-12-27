@@ -15,8 +15,8 @@ export function PartnershipTerms({ headingId }: { headingId?: string }) {
         {PARTNER_BRAND} Partnership Terms & Policy
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Please read these terms before you apply. The partnership fee is {PARTNERSHIP_FEE_LABEL}.
-        Nothing is charged by signing up.
+        Please read these terms before you apply. {PARTNERSHIP_FEE_LABEL} Signing up on this form
+        does not charge you.
       </p>
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed">
         {PARTNERSHIP_TERMS_POINTS.map((point) => (

@@ -109,8 +109,11 @@ describe("buildPartnerFormSubmitPayload", () => {
     assert.equal(payload["Partnership Terms"], PARTNER_CHECKBOX_TERMS);
     assert.equal(payload["Workmanship Statement"], PARTNER_CHECKBOX_WORKMANSHIP);
     assert.match(payload["Workmanship Statement"], /mySpa\.care does not guarantee my workmanship/);
-    assert.match(payload["Partnership Fee"], /TBA/);
-    assert.match(payload["Partnership Fee"], /does not charge/);
+    assert.match(payload["Partnership Fee"], /Founding Partner rate: \$12\/month, or \$120\/year \(two months free\)/);
+    assert.match(payload["Partnership Fee"], /does not charge you/);
+    assert.match(payload["Partnership Terms"], /Founding Partner fee of \$12\/month or \$120\/year/);
+    assert.doesNotMatch(JSON.stringify(payload), /TBA|to be announced/i);
+    assert.match(payload._autoresponse, /Founding Partner rate: \$12\/month/);
     assert.equal(payload._replyto, "alex@example.com");
     assert.doesNotMatch(JSON.stringify(payload), /CT Nails/);
     assert.match(payload._autoresponse, /mySpa\.care partner program/);

@@ -6,6 +6,8 @@ import {
   PARTNER_CHECKBOX_INFO,
   PARTNER_CHECKBOX_TERMS,
   PARTNER_CHECKBOX_WORKMANSHIP,
+  PARTNERSHIP_FEE_LABEL,
+  PARTNERSHIP_NO_CHARGE,
   type HireIntent,
   type HireRoleId,
 } from "../data/partnership.ts";
@@ -183,7 +185,7 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
     "Partnership Terms": PARTNER_CHECKBOX_TERMS,
     "Workmanship Acknowledgment": fields.acceptWorkmanship ? "Yes" : "No",
     "Workmanship Statement": PARTNER_CHECKBOX_WORKMANSHIP,
-    "Partnership Fee": "TBA — confirmed before any charge. Signing up does not charge a fee.",
+    "Partnership Fee": `${PARTNERSHIP_FEE_LABEL} ${PARTNERSHIP_NO_CHARGE}`,
   };
 
   if (email) {
@@ -192,7 +194,8 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
     payload._autoresponse = [
       `Thank you for applying to the ${PARTNER_BRAND} partner program.`,
       "We received your partner application and will contact you soon.",
-      "Signing up does not charge a partnership fee. The fee amount is TBA and will be confirmed before any charge.",
+      PARTNERSHIP_FEE_LABEL,
+      PARTNERSHIP_NO_CHARGE,
     ].join("\n");
   }
 

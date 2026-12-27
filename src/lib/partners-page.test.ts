@@ -6,6 +6,9 @@ import {
   PARTNER_CHECKBOX_TERMS,
   PARTNER_CHECKBOX_WORKMANSHIP,
   PARTNER_SUCCESS_MESSAGE,
+  PARTNERSHIP_FEE_LABEL,
+  PARTNERSHIP_FOUNDING_RATE_LOCK,
+  PARTNERSHIP_NO_CHARGE,
   PARTNERSHIP_TERMS_POINTS,
 } from "../data/partnership.ts";
 
@@ -45,8 +48,8 @@ describe("partner sign-up page", () => {
     assert.match(partnersPage, /PARTNER_BRAND/);
     assert.match(partnership, /mySpa\.care/);
     assert.equal(
-      PARTNER_CHECKBOX_TERMS.startsWith("I accept the mySpa.care Partnership Terms & Policy"),
-      true,
+      PARTNER_CHECKBOX_TERMS,
+      "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year for marketing and networking. I will not be charged until mySpa.care contacts me to set up payment.",
     );
     assert.equal(
       PARTNER_CHECKBOX_WORKMANSHIP.startsWith("I understand mySpa.care does not guarantee my workmanship"),
@@ -89,9 +92,29 @@ describe("partner sign-up page", () => {
     assert.doesNotMatch(homepage, /<PartnerFooter/);
   });
 
-  it("states the TBA fee, no charge at signup, and the workmanship disclaimer", () => {
-    assert.match(partnership, /TBA/);
-    assert.match(partnership, /Nothing is charged by signing up|does not charge you|Signing up on this form does not charge/);
+  it("states the Founding Partner fee, no charge at signup, and the workmanship disclaimer", () => {
+    assert.equal(
+      PARTNERSHIP_FEE_LABEL,
+      "Founding Partner rate: $12/month, or $120/year (two months free).",
+    );
+    assert.equal(
+      PARTNERSHIP_NO_CHARGE,
+      "Signing up on this form does not charge you. mySpa.care will contact you to set up payment before any charge.",
+    );
+    assert.equal(
+      PARTNERSHIP_FOUNDING_RATE_LOCK,
+      "Founding Partners keep this rate as long as their membership stays active, even if prices go up later for new partners.",
+    );
+    assert.equal(PARTNERSHIP_TERMS_POINTS.includes(PARTNERSHIP_FEE_LABEL), true);
+    assert.equal(PARTNERSHIP_TERMS_POINTS.includes(PARTNERSHIP_FOUNDING_RATE_LOCK), true);
+    assert.equal(PARTNERSHIP_TERMS_POINTS.includes(PARTNERSHIP_NO_CHARGE), true);
+    assert.doesNotMatch(partnership, /TBA|to be announced/i);
+    assert.doesNotMatch(partnersPage, /TBA|to be announced/i);
+    assert.doesNotMatch(termsPage, /TBA|to be announced/i);
+    assert.doesNotMatch(terms, /TBA|to be announced/i);
+    assert.doesNotMatch(partnerRequest, /TBA|to be announced/i);
+    assert.match(partnersPage, /PARTNERSHIP_FEE_LABEL/);
+    assert.match(partnership, /does not charge you/);
     assert.equal(
       PARTNERSHIP_TERMS_POINTS.some((point) => /does not guarantee a partner's workmanship/.test(point)),
       true,

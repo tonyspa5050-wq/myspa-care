@@ -9,6 +9,8 @@ import {
   PARTNER_CHECKBOX_TERMS,
   PARTNER_CHECKBOX_WORKMANSHIP,
   PARTNER_SUCCESS_MESSAGE,
+  PARTNERSHIP_FEE_LABEL,
+  PARTNERSHIP_NO_CHARGE,
   type HireIntent,
   type HireRoleId,
 } from "@/data/partnership";
@@ -139,8 +141,7 @@ function PartnersPage() {
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
           {PARTNER_BRAND} partners with nail and beauty salon owners. Partners can receive local
           client referrals, marketing and networking support, and later access to licensed nail
-          techs, estheticians, and helpers. A partnership fee for marketing and networking may be
-          monthly or annual. The amount is TBA, and nothing is charged by signing up.
+          techs, estheticians, and helpers. {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
         </p>
 
         {status === "success" ? (
@@ -151,8 +152,7 @@ function PartnersPage() {
               {PARTNER_SUCCESS_MESSAGE}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Signing up does not charge a partnership fee. {PARTNER_BRAND} will confirm the fee
-              amount before any charge.
+              {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
             </p>
           </section>
         ) : (

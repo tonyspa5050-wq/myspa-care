@@ -11,7 +11,7 @@ export const Route = createFileRoute("/partners/terms")({
       {
         name: "description",
         content:
-          "Plain-language mySpa.care Partnership Terms & Policy, including the TBA partnership fee and workmanship responsibility.",
+          "Plain-language mySpa.care Partnership Terms & Policy, including the Founding Partner rate of $12/month or $120/year and workmanship responsibility.",
       },
     ],
   }),

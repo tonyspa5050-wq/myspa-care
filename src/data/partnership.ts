@@ -13,7 +13,7 @@ export const PARTNER_CHECKBOX_INFO =
   "I confirm the information I provided is correct and I am responsible for it.";
 
 export const PARTNER_CHECKBOX_TERMS =
-  "I accept the mySpa.care Partnership Terms & Policy, including a partnership fee (monthly or annual) for marketing and networking. The fee amount will be confirmed before I am charged.";
+  "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year for marketing and networking. I will not be charged until mySpa.care contacts me to set up payment.";
 
 export const PARTNER_CHECKBOX_WORKMANSHIP =
   "I understand mySpa.care does not guarantee my workmanship. My business is fully responsible for the quality of our work, our services, and our professional conduct with every client referred to us.";
@@ -30,12 +30,20 @@ export const HIRE_ROLES = [
 
 export type HireRoleId = (typeof HIRE_ROLES)[number]["id"];
 
-export const PARTNERSHIP_FEE_LABEL = "TBA";
+export const PARTNERSHIP_FEE_LABEL =
+  "Founding Partner rate: $12/month, or $120/year (two months free).";
+
+export const PARTNERSHIP_NO_CHARGE =
+  "Signing up on this form does not charge you. mySpa.care will contact you to set up payment before any charge.";
+
+export const PARTNERSHIP_FOUNDING_RATE_LOCK =
+  "Founding Partners keep this rate as long as their membership stays active, even if prices go up later for new partners.";
 
 export const PARTNERSHIP_TERMS_POINTS = [
   "mySpa.care runs a partner program for nail and beauty salon owners. Partners may receive local client referrals, marketing and networking support, and later help hiring licensed nail techs, estheticians, and helpers.",
-  "Partnership includes a fee for marketing and networking. The fee may be monthly or annual. The amount is TBA (to be announced).",
-  "Signing up on this form does not charge you. mySpa.care will confirm the fee amount with you before any charge.",
+  PARTNERSHIP_FEE_LABEL,
+  PARTNERSHIP_FOUNDING_RATE_LOCK,
+  PARTNERSHIP_NO_CHARGE,
   "You are responsible for the information you submit. Please make sure your business name, owner name, contact details, and other answers are correct.",
   "mySpa.care does not guarantee a partner's workmanship. Each partner business must warrant the quality of its own work and its work ethics.",
   "Your business is fully responsible for the quality of your work, your services, and your professional conduct with every client referred to you.",
