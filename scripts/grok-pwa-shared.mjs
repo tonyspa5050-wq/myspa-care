@@ -265,6 +265,27 @@ export function ogCardPublicPath(cwd = process.cwd()) {
   return "";
 }
 
+function ogCardPathname(asset) {
+  return String(asset ?? "")
+    .trim()
+    .split("?")[0];
+}
+
+/** Keep a cache-busting query from site.image when it still points at the card file. */
+export function ogCardHref(asset, site = {}) {
+  const path = String(asset ?? "").trim();
+  if (!path) return "";
+  const fromSite = String(site.image ?? "").trim();
+  if (
+    fromSite &&
+    ogCardPathname(fromSite) === ogCardPathname(path) &&
+    fromSite.includes("?")
+  ) {
+    return fromSite.startsWith("/") ? fromSite : `/${fromSite}`;
+  }
+  return path.startsWith("/") || path.includes("://") ? path : `/${path}`;
+}
+
 function detectCustomOgCard(cwd = process.cwd(), site = {}) {
   if (ogCardPublicPath(cwd)) return true;
   // Vercel runtime has no public/: trust a bake that already saw the file.
@@ -277,7 +298,7 @@ export function snapshotOgIdentity(cwd = process.cwd()) {
   const disk = ogCardPublicPath(cwd);
   if (disk) {
     site.card = "custom";
-    site.image = disk;
+    site.image = ogCardHref(disk, site);
   } else {
     // site.json `card=custom` without a file must not bake a 404 /og.jpg URL.
     if (siteHasCustomCard(site)) delete site.card;
@@ -329,14 +350,16 @@ export function siteHasCustomCard(site = {}) {
  * Otherwise empty — caller emits the og.grok.me placeholder.
  */
 export function resolveOgCardAsset(site = {}, cwd = process.cwd()) {
-  return ogCardPublicPath(cwd) || (detectCustomOgCard(cwd, site) ? String(site.image ?? "").trim() || "/og.jpg" : "");
+  const disk = ogCardPublicPath(cwd);
+  if (disk) return ogCardHref(disk, site);
+  return detectCustomOgCard(cwd, site) ? String(site.image ?? "").trim() || "/og.jpg" : "";
 }
 
 /** Stamp `card=custom` when public/og.jpg or public/og.png is on disk. */
 function applyCustomCardFromFs(site, cwd) {
   const disk = ogCardPublicPath(cwd);
   if (!disk) return site;
-  return { ...site, card: "custom", image: disk };
+  return { ...site, card: "custom", image: ogCardHref(disk, site) };
 }
 
 export function grokOgHeadTags({
@@ -355,6 +378,7 @@ export function grokOgHeadTags({
   const description = String(site.description ?? "").trim();
   if (description) {
     tags.push(`<meta property="og:description" content="${escapeHtml(description)}">`);
+    tags.push(`<meta name="twitter:description" content="${escapeHtml(description)}">`);
   }
   if (String(site.type ?? "").toLowerCase() === "x:game") {
     tags.push(`<meta property="og:type" content="x:game">`);
@@ -370,6 +394,7 @@ export function grokOgHeadTags({
     tags.push(`<meta property="og:image" content="${escapeHtml(image)}">`);
     tags.push(`<meta property="og:image:width" content="1200">`);
     tags.push(`<meta property="og:image:height" content="630">`);
+    tags.push(`<meta name="twitter:image" content="${escapeHtml(image)}">`);
     const banner = String(site.banner ?? "").trim();
     if (banner) {
       const bannerUrl = `https://${publicHost}${banner.startsWith("/") ? banner : `/${banner}`}`;
