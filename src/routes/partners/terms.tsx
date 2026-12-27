@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PartnershipTerms } from "@/components/partnership-terms";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { PartnerFooter, SiteHeader } from "@/components/site-header";
 import { PARTNER_BRAND } from "@/data/partnership";
 
 export const Route = createFileRoute("/partners/terms")({
@@ -30,7 +30,7 @@ function PartnerTermsPage() {
         <div className="mt-5">
           <PartnershipTerms headingId="partner-terms-page-heading" />
         </div>
-        <SiteFooter extraTopClass="mt-10" />
+        <PartnerFooter extraTopClass="mt-10" />
       </main>
     </div>
   );

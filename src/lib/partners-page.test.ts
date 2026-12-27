@@ -35,7 +35,10 @@ describe("partner sign-up page", () => {
     assert.match(header, /Become a Partner/);
     assert.match(homepage, /<SiteFooter/);
     assert.match(partnersPage, /<SiteHeader variant="page"/);
-    assert.match(partnersPage, /<SiteFooter/);
+    assert.match(partnersPage, /<PartnerFooter/);
+    assert.doesNotMatch(partnersPage, /<SiteFooter/);
+    assert.match(termsPage, /<PartnerFooter/);
+    assert.doesNotMatch(termsPage, /<SiteFooter/);
   });
 
   it("uses mySpa.care on the partner page, terms, checkboxes, and success message", () => {
@@ -69,9 +72,21 @@ describe("partner sign-up page", () => {
     );
   });
 
-  it("leaves the global footer on the CT Nails & Spa salon name", () => {
+  it("uses a mySpa.care footer on partner pages and keeps the salon footer elsewhere", () => {
+    assert.match(footer, /export function SiteFooter/);
     assert.match(footer, /\{SALON\.name\}/);
     assert.match(footer, /Thank you for choosing \{SALON\.name\}/);
+    assert.match(footer, /export function PartnerFooter/);
+    assert.match(footer, /\{PARTNER_BRAND\}/);
+    assert.match(footer, /PARTNER_FOOTER_BLURB/);
+    assert.match(partnership, /Connecting clients, partner salons, and licensed beauty professionals/);
+    const partnerFooter = footer.slice(footer.indexOf("export function PartnerFooter"));
+    assert.doesNotMatch(partnerFooter, /SALON\.address/);
+    assert.doesNotMatch(partnerFooter, /SALON\.hours/);
+    assert.doesNotMatch(partnerFooter, /SALON\.phoneDisplay/);
+    assert.doesNotMatch(partnerFooter, /CT Nails/);
+    assert.match(homepage, /<SiteFooter/);
+    assert.doesNotMatch(homepage, /<PartnerFooter/);
   });
 
   it("states the TBA fee, no charge at signup, and the workmanship disclaimer", () => {

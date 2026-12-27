@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PartnershipTerms } from "@/components/partnership-terms";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { PartnerFooter, SiteHeader } from "@/components/site-header";
 import {
   HIRE_ROLES,
   PARTNER_BRAND,
@@ -409,7 +409,7 @@ function PartnersPage() {
           </section>
         )}
 
-        <SiteFooter extraTopClass="mt-10" />
+        <PartnerFooter extraTopClass="mt-10" />
       </main>
     </div>
   );

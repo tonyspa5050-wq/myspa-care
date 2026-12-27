@@ -1,4 +1,6 @@
 export const PARTNER_BRAND = "mySpa.care";
+export const PARTNER_FOOTER_BLURB =
+  "Connecting clients, partner salons, and licensed beauty professionals.";
 
 export const PARTNER_PAGE_PATH = "/partners";
 export const PARTNER_TERMS_PATH = "/partners/terms";

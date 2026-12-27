@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, Phone, X } from "lucide-react";
+import { PARTNER_BRAND, PARTNER_FOOTER_BLURB } from "@/data/partnership";
 import { CATEGORIES, PRODUCTS_CATEGORY, SALON } from "@/data/salon";
 
 export type ShopView = "home" | string;
@@ -300,6 +301,23 @@ export function SiteFooter({ extraTopClass = "" }: { extraTopClass?: string }) {
         </Link>
         <Link to="/partners" className="text-wine underline-offset-4 hover:underline">
           Become a Partner
+        </Link>
+      </p>
+    </footer>
+  );
+}
+
+export function PartnerFooter({ extraTopClass = "" }: { extraTopClass?: string }) {
+  return (
+    <footer className={`text-sm text-muted ${extraTopClass}`}>
+      <p className="font-display text-2xl text-ink">{PARTNER_BRAND}</p>
+      <p className="mt-2">{PARTNER_FOOTER_BLURB}</p>
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+        <Link to="/partners" className="text-wine underline-offset-4 hover:underline">
+          Become a Partner
+        </Link>
+        <Link to="/partners/terms" className="text-wine underline-offset-4 hover:underline">
+          Partnership Terms
         </Link>
       </p>
     </footer>
