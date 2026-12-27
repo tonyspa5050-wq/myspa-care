@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const homepage = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+const headerSource = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
 const heroStart = homepage.indexOf('<main id="top">');
-const heroEnd = homepage.indexOf('<section className="border-b border-line/80 bg-bg">');
-const headerStart = homepage.indexOf("<header");
-const headerEnd = homepage.indexOf("</header>");
-const header = homepage.slice(headerStart, headerEnd);
+const heroEnd = homepage.indexOf('<section className="border-b border-line/80 bg-paper">');
+const headerStart = headerSource.indexOf("<header");
+const headerEnd = headerSource.indexOf("</header>");
+const header = headerSource.slice(headerStart, headerEnd);
 const hero = homepage.slice(heroStart, heroEnd);
 const actionsStart = hero.indexOf("hero-copy-actions");
 const actions = hero.slice(actionsStart);
@@ -63,12 +64,13 @@ describe("homepage header and hero layout", () => {
   });
 
   it("moves shop categories into a top navigation strip", () => {
-    assert.match(homepage, /function HeaderCategoryNav/);
+    assert.match(headerSource, /function HeaderCategoryNav/);
     assert.match(header, /<HeaderCategoryNav/);
-    assert.match(homepage, /aria-label="Shop by category"/);
-    assert.match(homepage, /category-nav-track[\s\S]*overflow-x-auto/);
-    assert.match(homepage, /CATEGORIES\.map/);
-    assert.match(homepage, /PRODUCTS_CATEGORY\.title/);
+    assert.match(headerSource, /aria-label="Shop by category"/);
+    assert.match(headerSource, /category-nav-track[\s\S]*overflow-x-auto/);
+    assert.match(headerSource, /CATEGORIES\.map/);
+    assert.match(headerSource, /PRODUCTS_CATEGORY\.title/);
+    assert.match(homepage, /<SiteHeader/);
     assert.doesNotMatch(hero, /Shop by category/);
     assert.doesNotMatch(hero, /hero-copy-cats/);
   });
