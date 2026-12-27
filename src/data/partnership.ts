@@ -18,6 +18,17 @@ export const PARTNER_CHECKBOX_TERMS =
 export const PARTNER_CHECKBOX_WORKMANSHIP =
   "I understand mySpa.care does not guarantee my workmanship. My business is fully responsible for the quality of our work, our services, and our professional conduct with every client referred to us.";
 
+export const PARTNER_CHECKBOX_NO_GUARANTEE =
+  "I understand mySpa.care gives my business access to its network and will do its best to promote my business, but does not guarantee any number of clients or bookings. Results depend on my own service, sanitation, atmosphere, customer service, and communication.";
+
+export const PARTNERSHIP_NO_GUARANTEE_TITLE = "Network Access & No Guarantee of Clients";
+
+export const PARTNERSHIP_NO_GUARANTEE_FULL =
+  "By joining, your business is given access to use the mySpa.care network. mySpa.care acts as a liaison to support and grow our partnership. We will do our best to promote your business name locally, in your city, and across your state. However, mySpa.care does not guarantee any number of clients, bookings, or income, and does not guarantee that clients will be sent to you every day. Results depend on your own performance at your location. Clients may choose not to return to a business for reasons such as poor sanitation, failure to sterilize tools, an unclean or unpleasant atmosphere or environment, poor quality of work, poor customer service, or poor communication. These are the partner's responsibility and are not the fault of mySpa.care.";
+
+export const PARTNERSHIP_NO_GUARANTEE_SUMMARY =
+  "mySpa.care gives your business access to its network and will do its best to promote your business locally. mySpa.care does not guarantee any number of clients, bookings, or income. Results depend on your own service, sanitation, atmosphere, customer service, and communication.";
+
 export const HIRE_INTENTS = ["yes", "no", "maybe"] as const;
 export type HireIntent = (typeof HIRE_INTENTS)[number];
 

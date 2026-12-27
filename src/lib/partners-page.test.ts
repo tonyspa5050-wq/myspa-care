@@ -3,8 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   PARTNER_CHECKBOX_INFO,
+  PARTNER_CHECKBOX_NO_GUARANTEE,
   PARTNER_CHECKBOX_TERMS,
   PARTNER_CHECKBOX_WORKMANSHIP,
+  PARTNERSHIP_NO_GUARANTEE_FULL,
+  PARTNERSHIP_NO_GUARANTEE_SUMMARY,
+  PARTNERSHIP_NO_GUARANTEE_TITLE,
   PARTNER_SUCCESS_MESSAGE,
   PARTNERSHIP_FEE_LABEL,
   PARTNERSHIP_FEE_NOTE,
@@ -64,7 +68,9 @@ describe("partner sign-up page", () => {
     assert.match(partnersPage, /PARTNER_CHECKBOX_INFO/);
     assert.match(partnersPage, /PARTNER_CHECKBOX_TERMS/);
     assert.match(partnersPage, /PARTNER_CHECKBOX_WORKMANSHIP/);
+    assert.match(partnersPage, /PARTNER_CHECKBOX_NO_GUARANTEE/);
     assert.match(partnersPage, /PARTNER_SUCCESS_MESSAGE/);
+    assert.match(partnersPage, /variant="summary"/);
     assert.equal(PARTNER_CHECKBOX_INFO.includes("I confirm the information I provided is correct"), true);
     assert.doesNotMatch(partnersPage, /CT Nails/);
     assert.doesNotMatch(termsPage, /CT Nails/);
@@ -140,6 +146,22 @@ describe("partner sign-up page", () => {
     );
     assert.match(terms, /PARTNERSHIP_TERMS_POINTS/);
     assert.match(partnersPage, /\/partners\/terms/);
+  });
+
+  it("states network access and that clients are not guaranteed", () => {
+    assert.equal(PARTNERSHIP_NO_GUARANTEE_TITLE, "Network Access & No Guarantee of Clients");
+    assert.equal(
+      PARTNERSHIP_NO_GUARANTEE_FULL,
+      "By joining, your business is given access to use the mySpa.care network. mySpa.care acts as a liaison to support and grow our partnership. We will do our best to promote your business name locally, in your city, and across your state. However, mySpa.care does not guarantee any number of clients, bookings, or income, and does not guarantee that clients will be sent to you every day. Results depend on your own performance at your location. Clients may choose not to return to a business for reasons such as poor sanitation, failure to sterilize tools, an unclean or unpleasant atmosphere or environment, poor quality of work, poor customer service, or poor communication. These are the partner's responsibility and are not the fault of mySpa.care.",
+    );
+    assert.match(PARTNERSHIP_NO_GUARANTEE_SUMMARY, /does not guarantee any number of clients/);
+    assert.equal(
+      PARTNER_CHECKBOX_NO_GUARANTEE,
+      "I understand mySpa.care gives my business access to its network and will do its best to promote my business, but does not guarantee any number of clients or bookings. Results depend on my own service, sanitation, atmosphere, customer service, and communication.",
+    );
+    assert.match(terms, /PARTNERSHIP_NO_GUARANTEE_FULL/);
+    assert.match(terms, /PARTNERSHIP_NO_GUARANTEE_SUMMARY/);
+    assert.match(partnerRequest, /PARTNER_CHECKBOX_NO_GUARANTEE/);
   });
 
   it("does not publish submitted partner applications", () => {

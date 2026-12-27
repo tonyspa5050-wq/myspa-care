@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   PARTNER_CHECKBOX_INFO,
+  PARTNER_CHECKBOX_NO_GUARANTEE,
   PARTNER_CHECKBOX_TERMS,
   PARTNER_CHECKBOX_WORKMANSHIP,
 } from "../data/partnership.ts";
@@ -39,6 +40,7 @@ const base: PartnerFields = {
   confirmInfo: true,
   acceptTerms: true,
   acceptWorkmanship: true,
+  acceptNoGuarantee: true,
 };
 
 function jsonResponse(body: unknown, status = 200, contentType = "application/json") {
@@ -59,7 +61,7 @@ function hangingFetch(_input: RequestInfo | URL, init?: RequestInit) {
 }
 
 describe("validatePartner", () => {
-  it("requires business, owner, phone, email, city, state, and all three agreements", () => {
+  it("requires business, owner, phone, email, city, state, and all four agreements", () => {
     const errors = validatePartner({
       ...base,
       businessName: " ",
@@ -71,6 +73,7 @@ describe("validatePartner", () => {
       confirmInfo: false,
       acceptTerms: false,
       acceptWorkmanship: false,
+      acceptNoGuarantee: false,
     });
     assert.equal(errors.businessName, "Please enter your business name.");
     assert.equal(errors.ownerName, "Please enter the owner name.");
@@ -83,6 +86,10 @@ describe("validatePartner", () => {
     assert.equal(
       errors.acceptWorkmanship,
       "Please confirm that your business is responsible for its own workmanship and conduct.",
+    );
+    assert.equal(
+      errors.acceptNoGuarantee,
+      "Please confirm that you understand mySpa.care does not guarantee clients or bookings.",
     );
     assert.equal(hasPartnerErrors(errors), true);
   });
@@ -121,6 +128,8 @@ describe("buildPartnerFormSubmitPayload", () => {
     assert.equal(payload["Information Confirmation"], PARTNER_CHECKBOX_INFO);
     assert.equal(payload["Partnership Terms"], PARTNER_CHECKBOX_TERMS);
     assert.equal(payload["Workmanship Statement"], PARTNER_CHECKBOX_WORKMANSHIP);
+    assert.equal(payload["No Guarantee Statement"], PARTNER_CHECKBOX_NO_GUARANTEE);
+    assert.equal(payload["No Guarantee Acknowledgment"], "Yes");
     assert.match(payload["Workmanship Statement"], /mySpa\.care does not guarantee my workmanship/);
     assert.equal(payload["Number of Locations"], "3");
     assert.match(
@@ -254,6 +263,7 @@ describe("submitPartnerRequest", () => {
     const parsed = parsePartnerFields(serializePartnerFields(base));
     assert.equal(parsed?.businessName, base.businessName);
     assert.equal(parsed?.acceptWorkmanship, true);
+    assert.equal(parsed?.acceptNoGuarantee, true);
     assert.equal(parsed?.locationCount, "3");
     assert.deepEqual(parsed?.hireRoles, ["nail-tech", "general-helper"]);
   });

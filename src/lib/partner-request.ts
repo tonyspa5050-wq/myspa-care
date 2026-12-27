@@ -4,6 +4,7 @@ import {
   PARTNER_API_PATH,
   PARTNER_BRAND,
   PARTNER_CHECKBOX_INFO,
+  PARTNER_CHECKBOX_NO_GUARANTEE,
   PARTNER_CHECKBOX_TERMS,
   PARTNER_CHECKBOX_WORKMANSHIP,
   PARTNERSHIP_FEE_LABEL,
@@ -45,6 +46,7 @@ export type PartnerFields = {
   confirmInfo: boolean;
   acceptTerms: boolean;
   acceptWorkmanship: boolean;
+  acceptNoGuarantee: boolean;
   honey?: string;
 };
 
@@ -59,6 +61,7 @@ export type PartnerErrors = {
   confirmInfo?: string;
   acceptTerms?: string;
   acceptWorkmanship?: string;
+  acceptNoGuarantee?: string;
 };
 
 export type PartnerSubmitResult = {
@@ -144,6 +147,10 @@ export function validatePartner(fields: PartnerFields): PartnerErrors {
     errors.acceptWorkmanship =
       "Please confirm that your business is responsible for its own workmanship and conduct.";
   }
+  if (!fields.acceptNoGuarantee) {
+    errors.acceptNoGuarantee =
+      "Please confirm that you understand mySpa.care does not guarantee clients or bookings.";
+  }
 
   return errors;
 }
@@ -159,7 +166,8 @@ export function hasPartnerErrors(errors: PartnerErrors) {
       errors.locationCount ||
       errors.confirmInfo ||
       errors.acceptTerms ||
-      errors.acceptWorkmanship,
+      errors.acceptWorkmanship ||
+      errors.acceptNoGuarantee,
   );
 }
 
@@ -194,6 +202,8 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
     "Partnership Terms": PARTNER_CHECKBOX_TERMS,
     "Workmanship Acknowledgment": fields.acceptWorkmanship ? "Yes" : "No",
     "Workmanship Statement": PARTNER_CHECKBOX_WORKMANSHIP,
+    "No Guarantee Acknowledgment": fields.acceptNoGuarantee ? "Yes" : "No",
+    "No Guarantee Statement": PARTNER_CHECKBOX_NO_GUARANTEE,
     "Partnership Fee": `${PARTNERSHIP_FEE_LABEL} ${PARTNERSHIP_FEE_NOTE} ${PARTNERSHIP_NO_CHARGE}`,
   };
 
@@ -231,6 +241,7 @@ export function serializePartnerFields(fields: PartnerFields) {
     confirmInfo: fields.confirmInfo,
     acceptTerms: fields.acceptTerms,
     acceptWorkmanship: fields.acceptWorkmanship,
+    acceptNoGuarantee: fields.acceptNoGuarantee,
     honey: fields.honey ?? "",
   };
 }
@@ -256,6 +267,7 @@ export function parsePartnerFields(input: unknown): PartnerFields | null {
   if (typeof value.confirmInfo !== "boolean") return null;
   if (typeof value.acceptTerms !== "boolean") return null;
   if (typeof value.acceptWorkmanship !== "boolean") return null;
+  if (typeof value.acceptNoGuarantee !== "boolean") return null;
 
   const hireRoles = value.hireRoles.filter(
     (item): item is HireRoleId => typeof item === "string" && isHireRoleId(item),
@@ -279,6 +291,7 @@ export function parsePartnerFields(input: unknown): PartnerFields | null {
     confirmInfo: value.confirmInfo,
     acceptTerms: value.acceptTerms,
     acceptWorkmanship: value.acceptWorkmanship,
+    acceptNoGuarantee: value.acceptNoGuarantee,
     honey: typeof value.honey === "string" ? value.honey : "",
   };
 }

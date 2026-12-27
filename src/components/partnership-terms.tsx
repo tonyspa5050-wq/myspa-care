@@ -2,6 +2,9 @@ import {
   PARTNER_BRAND,
   PARTNERSHIP_FEE_LABEL,
   PARTNERSHIP_FEE_NOTE,
+  PARTNERSHIP_NO_GUARANTEE_FULL,
+  PARTNERSHIP_NO_GUARANTEE_SUMMARY,
+  PARTNERSHIP_NO_GUARANTEE_TITLE,
   PARTNERSHIP_TERMS_POINTS,
 } from "@/data/partnership";
 
@@ -13,7 +16,13 @@ export function PartnershipFeeNote() {
   );
 }
 
-export function PartnershipTerms({ headingId }: { headingId?: string }) {
+export function PartnershipTerms({
+  headingId,
+  variant = "full",
+}: {
+  headingId?: string;
+  variant?: "summary" | "full";
+}) {
   return (
     <section
       id="partnership-terms"
@@ -37,6 +46,17 @@ export function PartnershipTerms({ headingId }: { headingId?: string }) {
           <li key={point}>{point}</li>
         ))}
       </ul>
+      {variant === "summary" ? (
+        <div className="mt-5 rounded-xl bg-bg p-4">
+          <h3 className="font-display text-xl font-medium">{PARTNERSHIP_NO_GUARANTEE_TITLE}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{PARTNERSHIP_NO_GUARANTEE_SUMMARY}</p>
+        </div>
+      ) : (
+        <div className="mt-5">
+          <h3 className="font-display text-2xl font-medium">{PARTNERSHIP_NO_GUARANTEE_TITLE}</h3>
+          <p className="mt-2 text-sm leading-relaxed">{PARTNERSHIP_NO_GUARANTEE_FULL}</p>
+        </div>
+      )}
     </section>
   );
 }

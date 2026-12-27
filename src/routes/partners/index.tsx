@@ -6,6 +6,7 @@ import {
   HIRE_ROLES,
   PARTNER_BRAND,
   PARTNER_CHECKBOX_INFO,
+  PARTNER_CHECKBOX_NO_GUARANTEE,
   PARTNER_CHECKBOX_TERMS,
   PARTNER_CHECKBOX_WORKMANSHIP,
   PARTNER_SUCCESS_MESSAGE,
@@ -56,6 +57,7 @@ const EMPTY_FIELDS: PartnerFields = {
   confirmInfo: false,
   acceptTerms: false,
   acceptWorkmanship: false,
+  acceptNoGuarantee: false,
   honey: "",
 };
 
@@ -353,7 +355,7 @@ function PartnersPage() {
               </div>
 
               <div className="mt-5">
-                <PartnershipTerms />
+                <PartnershipTerms variant="summary" />
                 <p className="mt-3 text-sm">
                   <Link to="/partners/terms" className="text-wine underline-offset-4 hover:underline">
                     Read the full Partnership Terms & Policy
@@ -396,6 +398,17 @@ function PartnersPage() {
                 }}
               >
                 {PARTNER_CHECKBOX_WORKMANSHIP}
+              </Agreement>
+              <Agreement
+                checked={fields.acceptNoGuarantee}
+                error={errors.acceptNoGuarantee}
+                errorId="partner-no-guarantee-error"
+                onChange={(checked) => {
+                  update("acceptNoGuarantee", checked);
+                  clearError("acceptNoGuarantee");
+                }}
+              >
+                {PARTNER_CHECKBOX_NO_GUARANTEE}
               </Agreement>
 
               {sending ? (
