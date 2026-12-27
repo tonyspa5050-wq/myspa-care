@@ -13,7 +13,7 @@ export const PARTNER_CHECKBOX_INFO =
   "I confirm the information I provided is correct and I am responsible for it.";
 
 export const PARTNER_CHECKBOX_TERMS =
-  "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year for marketing and networking. I will not be charged until mySpa.care contacts me to set up payment.";
+  "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year PER LOCATION for marketing and networking. I will not be charged until mySpa.care contacts me to set up payment.";
 
 export const PARTNER_CHECKBOX_WORKMANSHIP =
   "I understand mySpa.care does not guarantee my workmanship. My business is fully responsible for the quality of our work, our services, and our professional conduct with every client referred to us.";
@@ -31,7 +31,13 @@ export const HIRE_ROLES = [
 export type HireRoleId = (typeof HIRE_ROLES)[number]["id"];
 
 export const PARTNERSHIP_FEE_LABEL =
-  "Founding Partner rate: $12/month, or $120/year (two months free).";
+  "Founding Partner rate: $12/month per location, or $120/year per location (two months free).";
+
+export const PARTNERSHIP_FEE_NOTE =
+  "Each salon location is billed separately. Example: 3 locations = $36/month or $360/year.";
+
+export const PARTNERSHIP_FEE_PER_LOCATION =
+  "The fee applies to each business location. Owners with more than one location pay the Founding Partner rate for each location.";
 
 export const PARTNERSHIP_NO_CHARGE =
   "Signing up on this form does not charge you. mySpa.care will contact you to set up payment before any charge.";
@@ -42,6 +48,7 @@ export const PARTNERSHIP_FOUNDING_RATE_LOCK =
 export const PARTNERSHIP_TERMS_POINTS = [
   "mySpa.care runs a partner program for nail and beauty salon owners. Partners may receive local client referrals, marketing and networking support, and later help hiring licensed nail techs, estheticians, and helpers.",
   PARTNERSHIP_FEE_LABEL,
+  PARTNERSHIP_FEE_PER_LOCATION,
   PARTNERSHIP_FOUNDING_RATE_LOCK,
   PARTNERSHIP_NO_CHARGE,
   "You are responsible for the information you submit. Please make sure your business name, owner name, contact details, and other answers are correct.",

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PartnershipTerms } from "@/components/partnership-terms";
+import { PartnershipFeeNote, PartnershipTerms } from "@/components/partnership-terms";
 import { PartnerFooter, SiteHeader } from "@/components/site-header";
 import {
   HIRE_ROLES,
@@ -49,6 +49,7 @@ const EMPTY_FIELDS: PartnerFields = {
   zip: "",
   yearsInBusiness: "",
   employeeCount: "",
+  locationCount: "1",
   hireIntent: "",
   hireRoles: [],
   notes: "",
@@ -143,6 +144,7 @@ function PartnersPage() {
           client referrals, marketing and networking support, and later access to licensed nail
           techs, estheticians, and helpers. {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
         </p>
+        <PartnershipFeeNote />
 
         {status === "success" ? (
           <section className="mt-8 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
@@ -154,6 +156,7 @@ function PartnersPage() {
             <p className="mt-3 text-sm leading-relaxed text-muted">
               {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
             </p>
+            <PartnershipFeeNote />
           </section>
         ) : (
           <section className="mt-8 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
@@ -260,6 +263,19 @@ function PartnersPage() {
                   value={fields.employeeCount}
                   inputMode="numeric"
                   onChange={(value) => update("employeeCount", value)}
+                />
+                <Field
+                  label="Number of locations"
+                  required
+                  type="number"
+                  min={1}
+                  value={fields.locationCount}
+                  error={errors.locationCount}
+                  inputMode="numeric"
+                  onChange={(value) => {
+                    update("locationCount", value);
+                    clearError("locationCount");
+                  }}
                 />
               </div>
 
@@ -424,6 +440,7 @@ function Field({
   type = "text",
   autoComplete,
   inputMode,
+  min,
 }: {
   label: string;
   value: string;
@@ -433,6 +450,7 @@ function Field({
   type?: string;
   autoComplete?: string;
   inputMode?: "tel" | "numeric" | "email";
+  min?: number;
 }) {
   const errorId = error ? `partner-${label.toLowerCase().replace(/\s+/g, "-")}-error` : undefined;
   return (
@@ -448,6 +466,7 @@ function Field({
         }`}
         autoComplete={autoComplete}
         inputMode={inputMode}
+        min={min}
         aria-invalid={Boolean(error)}
         aria-describedby={errorId}
         required={required}

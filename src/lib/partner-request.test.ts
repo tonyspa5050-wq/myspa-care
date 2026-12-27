@@ -32,6 +32,7 @@ const base: PartnerFields = {
   zip: "30204",
   yearsInBusiness: "6",
   employeeCount: "4",
+  locationCount: "3",
   hireIntent: "yes",
   hireRoles: ["nail-tech", "general-helper"],
   notes: "Looking for weekend help",
@@ -90,6 +91,18 @@ describe("validatePartner", () => {
     const errors = validatePartner({ ...base, email: "not-an-email" });
     assert.equal(errors.email, "Please enter a valid email address.");
   });
+
+  it("requires at least one location", () => {
+    assert.equal(
+      validatePartner({ ...base, locationCount: "" }).locationCount,
+      "Please enter the number of locations. Use 1 or more.",
+    );
+    assert.equal(
+      validatePartner({ ...base, locationCount: "0" }).locationCount,
+      "Please enter the number of locations. Use 1 or more.",
+    );
+    assert.equal(validatePartner({ ...base, locationCount: "1" }).locationCount, undefined);
+  });
 });
 
 describe("buildPartnerFormSubmitPayload", () => {
@@ -109,11 +122,16 @@ describe("buildPartnerFormSubmitPayload", () => {
     assert.equal(payload["Partnership Terms"], PARTNER_CHECKBOX_TERMS);
     assert.equal(payload["Workmanship Statement"], PARTNER_CHECKBOX_WORKMANSHIP);
     assert.match(payload["Workmanship Statement"], /mySpa\.care does not guarantee my workmanship/);
-    assert.match(payload["Partnership Fee"], /Founding Partner rate: \$12\/month, or \$120\/year \(two months free\)/);
+    assert.equal(payload["Number of Locations"], "3");
+    assert.match(
+      payload["Partnership Fee"],
+      /Founding Partner rate: \$12\/month per location, or \$120\/year per location \(two months free\)/,
+    );
+    assert.match(payload["Partnership Fee"], /3 locations = \$36\/month or \$360\/year/);
     assert.match(payload["Partnership Fee"], /does not charge you/);
-    assert.match(payload["Partnership Terms"], /Founding Partner fee of \$12\/month or \$120\/year/);
+    assert.match(payload["Partnership Terms"], /\$12\/month or \$120\/year PER LOCATION/);
     assert.doesNotMatch(JSON.stringify(payload), /TBA|to be announced/i);
-    assert.match(payload._autoresponse, /Founding Partner rate: \$12\/month/);
+    assert.match(payload._autoresponse, /Founding Partner rate: \$12\/month per location/);
     assert.equal(payload._replyto, "alex@example.com");
     assert.doesNotMatch(JSON.stringify(payload), /CT Nails/);
     assert.match(payload._autoresponse, /mySpa\.care partner program/);
@@ -236,6 +254,7 @@ describe("submitPartnerRequest", () => {
     const parsed = parsePartnerFields(serializePartnerFields(base));
     assert.equal(parsed?.businessName, base.businessName);
     assert.equal(parsed?.acceptWorkmanship, true);
+    assert.equal(parsed?.locationCount, "3");
     assert.deepEqual(parsed?.hireRoles, ["nail-tech", "general-helper"]);
   });
 });

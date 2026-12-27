@@ -1,4 +1,17 @@
-import { PARTNER_BRAND, PARTNERSHIP_FEE_LABEL, PARTNERSHIP_TERMS_POINTS } from "@/data/partnership";
+import {
+  PARTNER_BRAND,
+  PARTNERSHIP_FEE_LABEL,
+  PARTNERSHIP_FEE_NOTE,
+  PARTNERSHIP_TERMS_POINTS,
+} from "@/data/partnership";
+
+export function PartnershipFeeNote() {
+  return (
+    <p className="mt-3 rounded-xl bg-wine-soft px-4 py-3 text-sm leading-relaxed font-bold text-ink">
+      {PARTNERSHIP_FEE_NOTE}
+    </p>
+  );
+}
 
 export function PartnershipTerms({ headingId }: { headingId?: string }) {
   return (
@@ -18,6 +31,7 @@ export function PartnershipTerms({ headingId }: { headingId?: string }) {
         Please read these terms before you apply. {PARTNERSHIP_FEE_LABEL} Signing up on this form
         does not charge you.
       </p>
+      <PartnershipFeeNote />
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed">
         {PARTNERSHIP_TERMS_POINTS.map((point) => (
           <li key={point}>{point}</li>

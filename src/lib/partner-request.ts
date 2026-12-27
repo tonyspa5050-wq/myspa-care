@@ -7,6 +7,7 @@ import {
   PARTNER_CHECKBOX_TERMS,
   PARTNER_CHECKBOX_WORKMANSHIP,
   PARTNERSHIP_FEE_LABEL,
+  PARTNERSHIP_FEE_NOTE,
   PARTNERSHIP_NO_CHARGE,
   type HireIntent,
   type HireRoleId,
@@ -37,6 +38,7 @@ export type PartnerFields = {
   zip: string;
   yearsInBusiness: string;
   employeeCount: string;
+  locationCount: string;
   hireIntent: "" | HireIntent;
   hireRoles: HireRoleId[];
   notes: string;
@@ -53,6 +55,7 @@ export type PartnerErrors = {
   email?: string;
   city?: string;
   state?: string;
+  locationCount?: string;
   confirmInfo?: string;
   acceptTerms?: string;
   acceptWorkmanship?: string;
@@ -127,6 +130,10 @@ export function validatePartner(fields: PartnerFields): PartnerErrors {
   if (!fields.state.trim()) {
     errors.state = "Please enter the state.";
   }
+  const locationCount = Number(fields.locationCount);
+  if (!fields.locationCount.trim() || !Number.isInteger(locationCount) || locationCount < 1) {
+    errors.locationCount = "Please enter the number of locations. Use 1 or more.";
+  }
   if (!fields.confirmInfo) {
     errors.confirmInfo = "Please confirm that the information you provided is correct.";
   }
@@ -149,6 +156,7 @@ export function hasPartnerErrors(errors: PartnerErrors) {
       errors.email ||
       errors.city ||
       errors.state ||
+      errors.locationCount ||
       errors.confirmInfo ||
       errors.acceptTerms ||
       errors.acceptWorkmanship,
@@ -176,6 +184,7 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
     ZIP: fields.zip.trim() || "—",
     "Years in Business": fields.yearsInBusiness.trim() || "—",
     "Number of Employees": fields.employeeCount.trim() || "—",
+    "Number of Locations": fields.locationCount.trim(),
     "Would Like to Hire More People": hireIntentLabel(fields.hireIntent),
     "Roles to Hire": hireRolesLabel(fields.hireRoles),
     Notes: fields.notes.trim() || "—",
@@ -185,7 +194,7 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
     "Partnership Terms": PARTNER_CHECKBOX_TERMS,
     "Workmanship Acknowledgment": fields.acceptWorkmanship ? "Yes" : "No",
     "Workmanship Statement": PARTNER_CHECKBOX_WORKMANSHIP,
-    "Partnership Fee": `${PARTNERSHIP_FEE_LABEL} ${PARTNERSHIP_NO_CHARGE}`,
+    "Partnership Fee": `${PARTNERSHIP_FEE_LABEL} ${PARTNERSHIP_FEE_NOTE} ${PARTNERSHIP_NO_CHARGE}`,
   };
 
   if (email) {
@@ -195,6 +204,7 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
       `Thank you for applying to the ${PARTNER_BRAND} partner program.`,
       "We received your partner application and will contact you soon.",
       PARTNERSHIP_FEE_LABEL,
+      PARTNERSHIP_FEE_NOTE,
       PARTNERSHIP_NO_CHARGE,
     ].join("\n");
   }
@@ -214,6 +224,7 @@ export function serializePartnerFields(fields: PartnerFields) {
     zip: fields.zip,
     yearsInBusiness: fields.yearsInBusiness,
     employeeCount: fields.employeeCount,
+    locationCount: fields.locationCount,
     hireIntent: fields.hireIntent,
     hireRoles: fields.hireRoles,
     notes: fields.notes,
@@ -237,6 +248,7 @@ export function parsePartnerFields(input: unknown): PartnerFields | null {
   if (typeof value.zip !== "string") return null;
   if (typeof value.yearsInBusiness !== "string") return null;
   if (typeof value.employeeCount !== "string") return null;
+  if (typeof value.locationCount !== "string") return null;
   if (typeof value.hireIntent !== "string") return null;
   if (value.hireIntent !== "" && !isHireIntent(value.hireIntent)) return null;
   if (!Array.isArray(value.hireRoles)) return null;
@@ -260,6 +272,7 @@ export function parsePartnerFields(input: unknown): PartnerFields | null {
     zip: value.zip,
     yearsInBusiness: value.yearsInBusiness,
     employeeCount: value.employeeCount,
+    locationCount: value.locationCount,
     hireIntent: value.hireIntent,
     hireRoles,
     notes: value.notes,

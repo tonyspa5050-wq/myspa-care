@@ -7,6 +7,8 @@ import {
   PARTNER_CHECKBOX_WORKMANSHIP,
   PARTNER_SUCCESS_MESSAGE,
   PARTNERSHIP_FEE_LABEL,
+  PARTNERSHIP_FEE_NOTE,
+  PARTNERSHIP_FEE_PER_LOCATION,
   PARTNERSHIP_FOUNDING_RATE_LOCK,
   PARTNERSHIP_NO_CHARGE,
   PARTNERSHIP_TERMS_POINTS,
@@ -49,7 +51,7 @@ describe("partner sign-up page", () => {
     assert.match(partnership, /mySpa\.care/);
     assert.equal(
       PARTNER_CHECKBOX_TERMS,
-      "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year for marketing and networking. I will not be charged until mySpa.care contacts me to set up payment.",
+      "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year PER LOCATION for marketing and networking. I will not be charged until mySpa.care contacts me to set up payment.",
     );
     assert.equal(
       PARTNER_CHECKBOX_WORKMANSHIP.startsWith("I understand mySpa.care does not guarantee my workmanship"),
@@ -95,7 +97,7 @@ describe("partner sign-up page", () => {
   it("states the Founding Partner fee, no charge at signup, and the workmanship disclaimer", () => {
     assert.equal(
       PARTNERSHIP_FEE_LABEL,
-      "Founding Partner rate: $12/month, or $120/year (two months free).",
+      "Founding Partner rate: $12/month per location, or $120/year per location (two months free).",
     );
     assert.equal(
       PARTNERSHIP_NO_CHARGE,
@@ -105,8 +107,21 @@ describe("partner sign-up page", () => {
       PARTNERSHIP_FOUNDING_RATE_LOCK,
       "Founding Partners keep this rate as long as their membership stays active, even if prices go up later for new partners.",
     );
+    assert.equal(
+      PARTNERSHIP_FEE_NOTE,
+      "Each salon location is billed separately. Example: 3 locations = $36/month or $360/year.",
+    );
+    assert.equal(
+      PARTNERSHIP_FEE_PER_LOCATION,
+      "The fee applies to each business location. Owners with more than one location pay the Founding Partner rate for each location.",
+    );
     assert.equal(PARTNERSHIP_TERMS_POINTS.includes(PARTNERSHIP_FEE_LABEL), true);
+    assert.equal(PARTNERSHIP_TERMS_POINTS.includes(PARTNERSHIP_FEE_PER_LOCATION), true);
     assert.equal(PARTNERSHIP_TERMS_POINTS.includes(PARTNERSHIP_FOUNDING_RATE_LOCK), true);
+    assert.match(partnersPage, /Number of locations/);
+    assert.match(partnersPage, /locationCount: "1"/);
+    assert.match(partnersPage, /PartnershipFeeNote/);
+    assert.match(terms, /PartnershipFeeNote/);
     assert.equal(PARTNERSHIP_TERMS_POINTS.includes(PARTNERSHIP_NO_CHARGE), true);
     assert.doesNotMatch(partnership, /TBA|to be announced/i);
     assert.doesNotMatch(partnersPage, /TBA|to be announced/i);
