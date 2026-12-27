@@ -168,10 +168,12 @@ function Home() {
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <a href="#top" className="font-display text-lg leading-none tracking-tight sm:text-xl">
-            CT Nails{" "}
-            <span className={scrolled ? "text-wine italic" : "text-[#f0c9a0] italic"}>& Spa</span>
-          </a>
+          <Link
+            to="/"
+            className="min-w-0 font-display text-base leading-none tracking-tight sm:text-lg md:text-xl"
+          >
+            Relax-Renew-Revitalize
+          </Link>
           <div className="flex items-center gap-2">
             <a
               href={`tel:${SALON.phoneTel}`}
@@ -292,14 +294,13 @@ function Home() {
               <div className="hero-scrim pointer-events-none absolute inset-0 hidden md:block" />
             </div>
 
-            <div className="hero-copy relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(36rem,48%)] md:flex-col md:justify-center md:bg-transparent md:px-8 md:pt-8 md:pb-8 lg:px-10">
-              <p className="text-xs font-medium tracking-[0.18em] text-[#f0c9a0]">
-                Relax-Renew-Revitalize
-              </p>
-              <h1 className="mt-2 max-w-xl font-display text-[1.85rem] leading-[1.08] font-medium tracking-tight text-[#fffaf6] md:mt-3 md:text-[2.35rem] lg:text-[2.85rem]">
-                Welcome to CT Nails
-                <span className="block text-[#f0c9a0] italic">& Spa</span>
-                <span className="mt-1 block text-[1.15rem] leading-snug font-medium tracking-tight text-[#fffaf6] md:text-[1.35rem] lg:text-[1.55rem]">
+            <div className="hero-copy relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(42rem,58%)] md:flex-col md:justify-center md:bg-transparent md:px-8 md:pt-8 md:pb-8 lg:w-[min(46rem,62%)] lg:px-10">
+              <h1 className="hero-headline w-fit max-w-full font-display text-[1.85rem] leading-[1.08] font-medium tracking-tight text-[#fffaf6] md:text-[2.05rem] lg:text-[2.85rem]">
+                <span className="hero-headline-title block md:whitespace-nowrap">
+                  Welcome to CT Nails{" "}
+                  <span className="text-[#f0c9a0] italic">& Spa</span>
+                </span>
+                <span className="hero-headline-sub mt-1 block text-center text-[1.15rem] leading-snug font-medium tracking-tight text-[#fffaf6] md:text-[1.35rem] lg:text-[1.55rem]">
                   for Men and Women
                 </span>
               </h1>
