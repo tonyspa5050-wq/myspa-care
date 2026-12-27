@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  BOOKING_API_PATH,
+  BOOKING_SUBMIT_TIMEOUT_MS,
+  BookingNetworkError,
+  FORMSUBMIT_ENDPOINT,
   buildFormSubmitPayload,
   buildRequestSummary,
   hasBookingErrors,
+  interpretFormSubmitResponse,
+  parseBookingFields,
+  postFormSubmit,
+  relayBookingRequest,
+  serializeBookingFields,
+  submitBookingRequest,
   validateBooking,
   type BookingFields,
 } from "./booking-request.ts";
@@ -50,10 +60,7 @@ describe("validateBooking", () => {
       agreed: false,
     });
     assert.equal(errors.name, "Please enter your name.");
-    assert.equal(
-      errors.contact,
-      "Please add a phone number or email so the salon can reach you.",
-    );
+    assert.equal(errors.contact, "Please add a phone number or email so the salon can reach you.");
     assert.equal(errors.date, "Please pick a date on the calendar.");
     assert.equal(errors.time, "Please pick an open time.");
     assert.equal(errors.agreed, "Please agree to the Spa Policy before sending your request.");
@@ -125,5 +132,170 @@ describe("buildRequestSummary", () => {
     assert.match(summary, /Date: Monday, December 28, 2026/);
     assert.match(summary, /Time: 10:00 AM/);
     assert.match(summary, /https:\/\/myspa\.care\/appointment\?/);
+  });
+});
+
+function jsonResponse(body: unknown, status = 200, contentType = "application/json") {
+  return new Response(typeof body === "string" ? body : JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": contentType },
+  });
+}
+
+function hangingFetch(_input: RequestInfo | URL, init?: RequestInit) {
+  return new Promise<Response>((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => {
+      const error = new Error("Aborted");
+      error.name = "AbortError";
+      reject(error);
+    });
+  });
+}
+
+describe("interpretFormSubmitResponse", () => {
+  it("accepts FormSubmit AJAX success as the string true", () => {
+    assert.equal(
+      interpretFormSubmitResponse(
+        200,
+        '{"success":"true","message":"The form was submitted successfully."}',
+      ),
+      "sent",
+    );
+  });
+
+  it("treats HTML or unreadable bodies as ambiguous instead of failed", () => {
+    assert.equal(interpretFormSubmitResponse(200, "<html>Just a moment...</html>"), "ambiguous");
+    assert.equal(interpretFormSubmitResponse(200, ""), "ambiguous");
+  });
+
+  it("marks an explicit FormSubmit rejection", () => {
+    assert.equal(
+      interpretFormSubmitResponse(
+        200,
+        '{"success":"false","message":"This form needs Activation."}',
+      ),
+      "rejected",
+    );
+  });
+});
+
+describe("postFormSubmit", () => {
+  it("posts the salon payload to the FormSubmit AJAX endpoint", async () => {
+    const calls: Array<{ url: string; body: Record<string, string> }> = [];
+    const outcome = await postFormSubmit(base, {
+      fetch: async (input, init) => {
+        calls.push({
+          url: String(input),
+          body: JSON.parse(String(init?.body)) as Record<string, string>,
+        });
+        return jsonResponse(
+          { success: "true", message: "The form was submitted successfully." },
+          200,
+          "text/html; charset=UTF-8",
+        );
+      },
+    });
+
+    assert.equal(outcome, "sent");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]?.url, FORMSUBMIT_ENDPOINT);
+    assert.equal(calls[0]?.body.Name, "Maya Chen");
+    assert.equal(calls[0]?.body.Phone, "470-555-0100");
+    assert.equal(calls[0]?.body.Email, "—");
+    assert.match(calls[0]?.body["Selected Services"] ?? "", /Regular Manicure/);
+    assert.equal(calls[0]?.body.Date, "Monday, December 28, 2026");
+    assert.equal(calls[0]?.body.Time, "10:00 AM Eastern");
+    assert.match(calls[0]?.body["Appointment Link"] ?? "", /^https:\/\/myspa\.care\/appointment\?/);
+    assert.equal(calls[0]?.body.Note, "Gel polish please");
+    assert.equal(calls[0]?.body["Spa Policy Agreed"], "Yes");
+    assert.match(calls[0]?.body["Request Summary"] ?? "", /Maya Chen/);
+    assert.equal(calls[0]?.body._subject, "CT Nails & Spa — New Service Request from Maya Chen");
+  });
+
+  it("treats a slow FormSubmit reply as ambiguous instead of throwing", async () => {
+    const outcome = await postFormSubmit(base, {
+      timeoutMs: 20,
+      fetch: hangingFetch,
+    });
+    assert.equal(outcome, "ambiguous");
+  });
+});
+
+describe("relayBookingRequest", () => {
+  it("treats an opaque FormSubmit HTML response as delivered", async () => {
+    const result = await relayBookingRequest(base, {
+      fetch: async () => jsonResponse("<html>Thanks</html>", 200, "text/html"),
+    });
+    assert.equal(result.outcome, "ambiguous");
+  });
+
+  it("does not call FormSubmit when the honeypot is filled", async () => {
+    let called = false;
+    const result = await relayBookingRequest(
+      { ...base, honey: "bot" },
+      {
+        fetch: async () => {
+          called = true;
+          return jsonResponse({ success: "true" });
+        },
+      },
+    );
+    assert.equal(called, false);
+    assert.equal(result.outcome, "sent");
+  });
+});
+
+describe("submitBookingRequest", () => {
+  it("uses a 30 second timeout and posts to the same-origin booking API", async () => {
+    assert.equal(BOOKING_SUBMIT_TIMEOUT_MS, 30_000);
+    const calls: string[] = [];
+    const result = await submitBookingRequest(base, {
+      isOnline: () => true,
+      fetch: async (input, init) => {
+        calls.push(String(input));
+        const payload = parseBookingFields(JSON.parse(String(init?.body)));
+        assert.equal(payload?.name, "  Maya Chen  ");
+        return jsonResponse({ ok: true, outcome: "sent" });
+      },
+    });
+    assert.deepEqual(calls, [BOOKING_API_PATH]);
+    assert.equal(result.outcome, "sent");
+  });
+
+  it("treats a timeout as sent so a late FormSubmit email is not shown as a failure", async () => {
+    const result = await submitBookingRequest(base, {
+      timeoutMs: 20,
+      isOnline: () => true,
+      fetch: hangingFetch,
+    });
+    assert.equal(result.outcome, "ambiguous");
+  });
+
+  it("treats an opaque API response as sent", async () => {
+    const result = await submitBookingRequest(base, {
+      isOnline: () => true,
+      fetch: async () => jsonResponse("<html>ok</html>", 200, "text/html"),
+    });
+    assert.equal(result.outcome, "ambiguous");
+  });
+
+  it("throws only when the device is offline", async () => {
+    await assert.rejects(
+      () =>
+        submitBookingRequest(base, {
+          isOnline: () => false,
+          fetch: async () => {
+            throw new Error("should not fetch while offline");
+          },
+        }),
+      BookingNetworkError,
+    );
+  });
+
+  it("round-trips booking fields for the API relay", () => {
+    const parsed = parseBookingFields(serializeBookingFields(base));
+    assert.equal(parsed?.name, base.name);
+    assert.equal(parsed?.appointment?.ref, "ab12cd34");
+    assert.equal(parsed?.selected.length, 2);
   });
 });
