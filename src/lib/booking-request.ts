@@ -1,13 +1,12 @@
 import { SALON, type SelectedService } from "../data/salon.ts";
 import { publicAppointmentUrl, type SavedAppointment } from "./appointments.ts";
-import {
-  formatDisplayDate,
-  formatDisplayTime,
-  isIsoDate,
-  isSlotTime,
-} from "./salon-time.ts";
+import { formatDisplayDate, formatDisplayTime, isIsoDate, isSlotTime } from "./salon-time.ts";
 
 export const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/ajax/tonyspa5050@gmail.com";
+export const BOOKING_API_PATH = "/api/booking";
+export const BOOKING_SUBMIT_TIMEOUT_MS = 30_000;
+export const BOOKING_STILL_SENDING_MS = 4_000;
+export const FORMSUBMIT_PAGE_URL = "https://www.myspa.care/";
 
 export type BookingFields = {
   name: string;
@@ -98,7 +97,9 @@ export function buildRequestSummary(fields: BookingFields) {
     `Hello ${SALON.name}, I would like to book:`,
     fields.selected.length
       ? fields.selected
-          .map((item) => `- ${item.name} (${item.price})${item.deposit ? ` — ${item.deposit}` : ""}`)
+          .map(
+            (item) => `- ${item.name} (${item.price})${item.deposit ? ` — ${item.deposit}` : ""}`,
+          )
           .join("\n")
       : "- (please help me choose)",
     `Name: ${fields.name.trim() || "—"}`,
@@ -156,24 +157,278 @@ export function buildFormSubmitPayload(fields: BookingFields) {
   return payload;
 }
 
-export async function submitBookingRequest(fields: BookingFields) {
-  const response = await fetch(FORMSUBMIT_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify(buildFormSubmitPayload(fields)),
-  });
+export type FormSubmitOutcome = "sent" | "rejected" | "ambiguous";
 
-  const data = (await response.json().catch(() => null)) as
-    | { success?: boolean | string; message?: string }
-    | null;
-  const success = data?.success === true || data?.success === "true";
+export type BookingSubmitResult = {
+  outcome: "sent" | "ambiguous";
+};
 
-  if (!response.ok || !success) {
-    throw new Error(data?.message || "Could not send the request.");
+export class BookingNetworkError extends Error {
+  constructor(message = "The booking request could not be sent because the device is offline.") {
+    super(message);
+    this.name = "BookingNetworkError";
+  }
+}
+
+export type SubmitBookingOptions = {
+  fetch?: typeof fetch;
+  timeoutMs?: number;
+  isOnline?: () => boolean;
+};
+
+function defaultIsOnline() {
+  return typeof navigator === "undefined" || navigator.onLine !== false;
+}
+
+export function isAbortError(error: unknown) {
+  return (
+    (error instanceof DOMException && error.name === "AbortError") ||
+    (error instanceof Error && error.name === "AbortError")
+  );
+}
+
+export function parseFormSubmitBody(text: string): {
+  success?: boolean | string;
+  message?: string;
+} | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+
+  try {
+    return JSON.parse(trimmed) as { success?: boolean | string; message?: string };
+  } catch {
+    const jsonMatch = trimmed.match(/\{[\s\S]*"success"[\s\S]*\}/);
+    if (!jsonMatch) return null;
+    try {
+      return JSON.parse(jsonMatch[0]) as { success?: boolean | string; message?: string };
+    } catch {
+      return null;
+    }
+  }
+}
+
+export function interpretFormSubmitResponse(status: number, bodyText: string): FormSubmitOutcome {
+  const data = parseFormSubmitBody(bodyText);
+  if (data?.success === true || data?.success === "true") return "sent";
+  if (data?.success === false || data?.success === "false") return "rejected";
+
+  const lowered = bodyText.toLowerCase();
+  if (
+    lowered.includes("the form was submitted successfully") ||
+    lowered.includes('"success":"true"') ||
+    lowered.includes('"success": "true"')
+  ) {
+    return "sent";
   }
 
-  return data;
+  if (status >= 400 && data?.message) return "rejected";
+  return "ambiguous";
+}
+
+export function serializeBookingFields(fields: BookingFields) {
+  return {
+    name: fields.name,
+    phone: fields.phone,
+    email: fields.email,
+    date: fields.date,
+    time: fields.time,
+    note: fields.note,
+    agreed: fields.agreed,
+    selected: fields.selected,
+    honey: fields.honey ?? "",
+    appointment: fields.appointment,
+  };
+}
+
+export function parseBookingFields(input: unknown): BookingFields | null {
+  if (!input || typeof input !== "object") return null;
+  const value = input as Record<string, unknown>;
+  if (typeof value.name !== "string") return null;
+  if (typeof value.phone !== "string") return null;
+  if (typeof value.email !== "string") return null;
+  if (typeof value.date !== "string") return null;
+  if (typeof value.time !== "string") return null;
+  if (typeof value.note !== "string") return null;
+  if (typeof value.agreed !== "boolean") return null;
+  if (!Array.isArray(value.selected)) return null;
+
+  const selected = value.selected.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const service = item as Record<string, unknown>;
+    if (typeof service.id !== "string" || typeof service.name !== "string") return [];
+    if (typeof service.price !== "string") return [];
+    return [
+      {
+        id: service.id,
+        name: service.name,
+        price: service.price,
+        deposit: typeof service.deposit === "string" ? service.deposit : undefined,
+      },
+    ];
+  });
+
+  let appointment: BookingFields["appointment"];
+  if (value.appointment && typeof value.appointment === "object") {
+    const saved = value.appointment as Record<string, unknown>;
+    if (
+      typeof saved.ref === "string" &&
+      typeof saved.name === "string" &&
+      typeof saved.date === "string" &&
+      typeof saved.time === "string" &&
+      Array.isArray(saved.services) &&
+      typeof saved.note === "string" &&
+      typeof saved.createdAt === "string"
+    ) {
+      appointment = {
+        ref: saved.ref,
+        name: saved.name,
+        date: saved.date,
+        time: saved.time,
+        services: saved.services.filter((item): item is string => typeof item === "string"),
+        note: saved.note,
+        createdAt: saved.createdAt,
+      };
+    }
+  }
+
+  return {
+    name: value.name,
+    phone: value.phone,
+    email: value.email,
+    date: value.date,
+    time: value.time,
+    note: value.note,
+    agreed: value.agreed,
+    selected,
+    honey: typeof value.honey === "string" ? value.honey : "",
+    appointment,
+  };
+}
+
+async function readResponseText(response: Response) {
+  try {
+    return await response.text();
+  } catch {
+    return "";
+  }
+}
+
+export async function postFormSubmit(
+  fields: BookingFields,
+  options: SubmitBookingOptions = {},
+): Promise<FormSubmitOutcome> {
+  const fetchImpl = options.fetch ?? fetch;
+  const timeoutMs = options.timeoutMs ?? BOOKING_SUBMIT_TIMEOUT_MS;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const payload = {
+      ...buildFormSubmitPayload(fields),
+      _url: FORMSUBMIT_PAGE_URL,
+    };
+    const response = await fetchImpl(FORMSUBMIT_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Referer: FORMSUBMIT_PAGE_URL,
+        Origin: "https://www.myspa.care",
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const bodyText = await readResponseText(response);
+    return interpretFormSubmitResponse(response.status, bodyText);
+  } catch (error) {
+    if (isAbortError(error)) return "ambiguous";
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function relayBookingRequest(
+  fields: BookingFields,
+  options: SubmitBookingOptions = {},
+): Promise<BookingSubmitResult> {
+  if (fields.honey?.trim()) {
+    return { outcome: "sent" };
+  }
+
+  const errors = validateBooking(fields);
+  if (hasBookingErrors(errors)) {
+    throw new Error("Please complete the booking form before sending.");
+  }
+
+  try {
+    const outcome = await postFormSubmit(fields, options);
+    if (outcome === "rejected") {
+      throw new Error("FormSubmit rejected the booking request.");
+    }
+    return { outcome: outcome === "sent" ? "sent" : "ambiguous" };
+  } catch (error) {
+    if (error instanceof Error && error.message === "FormSubmit rejected the booking request.") {
+      throw error;
+    }
+    return { outcome: "ambiguous" };
+  }
+}
+
+export async function submitBookingRequest(
+  fields: BookingFields,
+  options: SubmitBookingOptions = {},
+): Promise<BookingSubmitResult> {
+  const isOnline = options.isOnline ?? defaultIsOnline;
+  if (!isOnline()) {
+    throw new BookingNetworkError();
+  }
+
+  const fetchImpl = options.fetch ?? fetch;
+  const timeoutMs = options.timeoutMs ?? BOOKING_SUBMIT_TIMEOUT_MS;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetchImpl(BOOKING_API_PATH, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(serializeBookingFields(fields)),
+      signal: controller.signal,
+    });
+    const bodyText = await readResponseText(response);
+
+    if (response.status === 400) {
+      throw new Error("Please complete the booking form before sending.");
+    }
+
+    const data = parseFormSubmitBody(bodyText) as {
+      ok?: boolean;
+      outcome?: string;
+      rejected?: boolean;
+    } | null;
+    if (data?.rejected === true || data?.ok === false) {
+      throw new Error("Could not send the request.");
+    }
+
+    return { outcome: data?.outcome === "sent" ? "sent" : "ambiguous" };
+  } catch (error) {
+    if (error instanceof BookingNetworkError) throw error;
+    if (!isOnline()) throw new BookingNetworkError();
+    if (
+      error instanceof Error &&
+      error.message === "Please complete the booking form before sending."
+    ) {
+      throw error;
+    }
+    if (error instanceof Error && error.message === "Could not send the request.") {
+      throw error;
+    }
+    return { outcome: "ambiguous" };
+  } finally {
+    clearTimeout(timer);
+  }
 }

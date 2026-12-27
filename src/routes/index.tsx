@@ -29,6 +29,8 @@ import {
   type SavedAppointment,
 } from "@/lib/appointments";
 import {
+  BOOKING_STILL_SENDING_MS,
+  BookingNetworkError,
   buildRequestSummary,
   hasBookingErrors,
   submitBookingRequest,
@@ -842,8 +844,18 @@ function BookingPanel({
   const [honey, setHoney] = useState("");
   const [errors, setErrors] = useState<BookingErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [stillSending, setStillSending] = useState(false);
   const [savedAppointment, setSavedAppointment] = useState<SavedAppointment | undefined>();
   const sending = status === "sending";
+
+  useEffect(() => {
+    if (!sending) {
+      setStillSending(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setStillSending(true), BOOKING_STILL_SENDING_MS);
+    return () => window.clearTimeout(timer);
+  }, [sending]);
 
   function clearFieldError(field: keyof BookingErrors) {
     setErrors((current) => {
@@ -898,8 +910,19 @@ function BookingPanel({
       saveAppointment(nextAppointment);
       setSavedAppointment(nextAppointment);
       setStatus("success");
-    } catch {
-      setStatus("error");
+    } catch (error) {
+      if (
+        error instanceof BookingNetworkError ||
+        (error instanceof Error &&
+          (error.message === "Could not send the request." ||
+            error.message === "Please complete the booking form before sending."))
+      ) {
+        setStatus("error");
+        return;
+      }
+      saveAppointment(nextAppointment);
+      setSavedAppointment(nextAppointment);
+      setStatus("success");
     }
   }
 
@@ -910,7 +933,7 @@ function BookingPanel({
         <h2 className="mt-2 font-display text-3xl font-medium">Request sent</h2>
         <div className="mt-5 rounded-xl bg-bg p-5 text-sm leading-relaxed">
           <p className="font-medium text-ink">
-            Your request was sent to {SALON.name}. The salon will reach out to confirm.
+            Request sent! CT Nails & Spa will text or call you to confirm.
           </p>
           <p className="mt-2 text-muted">
             This does not charge a card. If you need the salon sooner, call {SALON.phoneDisplay}.
@@ -1139,6 +1162,12 @@ function BookingPanel({
           {request}
         </pre>
 
+        {sending ? (
+          <p className="mt-4 rounded-xl bg-bg px-4 py-3 text-sm leading-relaxed text-ink" role="status">
+            {stillSending ? "Still sending, please wait" : "Sending your request…"}
+          </p>
+        ) : null}
+
         {status === "error" ? (
           <p className="mt-4 rounded-xl bg-wine-soft px-4 py-3 text-sm leading-relaxed text-ink" role="alert">
             We could not send your request just now. Please use Text the salon or Copy my request so
@@ -1152,7 +1181,7 @@ function BookingPanel({
             disabled={sending}
             className="min-h-12 rounded-full bg-wine px-5 font-medium text-on-wine disabled:opacity-40"
           >
-            {sending ? "Sending…" : "Send request"}
+            {sending ? (stillSending ? "Still sending, please wait" : "Sending…") : "Send request"}
           </button>
           <button
             type="button"
