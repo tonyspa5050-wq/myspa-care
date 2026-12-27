@@ -211,13 +211,13 @@ function Home() {
         <section className="border-b border-line/80 bg-paper">
           <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
-              <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Salon owners</p>
+              <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Business owners</p>
               <h2 className="mt-1 font-display text-2xl font-medium tracking-tight sm:text-3xl">
-                Own a nail or beauty salon?
+                Own a salon, spa, med spa, or wellness center?
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
                 Join the mySpa.care partner network for local referrals, booking tools, and hiring
-                connections.
+                connections. Open to salons, spas, med spas, and wellness centers.
               </p>
             </div>
             <Link

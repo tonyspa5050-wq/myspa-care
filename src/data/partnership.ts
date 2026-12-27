@@ -1,6 +1,22 @@
 export const PARTNER_BRAND = "mySpa.care";
 export const PARTNER_FOOTER_BLURB =
-  "Connecting clients, partner salons, and licensed beauty professionals.";
+  "Connecting clients, partner salons, spas, med spas, and wellness centers, and licensed beauty professionals.";
+
+export const PARTNER_AUDIENCE = "salons, spas, med spas, and wellness centers";
+
+export const BUSINESS_TYPES = [
+  "Nail salon",
+  "Beauty/hair salon",
+  "Day spa",
+  "Med spa / aesthetics",
+  "Wellness center (IV infusion, etc.)",
+  "Other",
+] as const;
+
+export type BusinessType = (typeof BUSINESS_TYPES)[number];
+
+export const PARTNERSHIP_MEDICAL_RESPONSIBILITY =
+  "Partners offering medical or injectable services (such as Botox or IV infusion) are solely responsible for holding all required licenses, medical supervision, and compliance with state law, and mySpa.care does not provide or verify medical services.";
 
 export const PARTNER_PAGE_PATH = "/partners";
 export const PARTNER_TERMS_PATH = "/partners/terms";
@@ -68,7 +84,8 @@ export const PARTNERSHIP_FOUNDING_RATE_LOCK =
   "Founding Partners keep this rate as long as their membership stays active, even if prices go up later for new partners.";
 
 export const PARTNERSHIP_TERMS_POINTS = [
-  "mySpa.care runs a partner program for nail and beauty salon owners. Partners may receive local client referrals, marketing and networking support, and later help hiring licensed nail techs, estheticians, and helpers.",
+  "mySpa.care runs a partner program for salons, spas, med spas, and wellness centers. Partners may receive local client referrals, marketing and networking support, and later help hiring licensed beauty and wellness professionals.",
+  PARTNERSHIP_MEDICAL_RESPONSIBILITY,
   PARTNERSHIP_FEE_LABEL,
   PARTNERSHIP_FEE_PER_LOCATION,
   PARTNERSHIP_FOUNDING_RATE_LOCK,
