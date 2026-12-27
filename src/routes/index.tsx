@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Clock3,
   MapPin,
@@ -10,6 +10,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { AppointmentActions } from "@/components/appointment-actions";
+import { DateTimePicker } from "@/components/date-time-picker";
 import { HeroMedia } from "@/components/hero-media";
 import {
   CATEGORIES,
@@ -17,7 +19,6 @@ import {
   PRODUCTS,
   PRODUCTS_CATEGORY,
   SALON,
-  TIMES,
   categoryById,
   findService,
   type Category,
@@ -25,12 +26,18 @@ import {
   type ServiceItem,
 } from "@/data/salon";
 import {
+  createAppointmentRef,
+  saveAppointment,
+  type SavedAppointment,
+} from "@/lib/appointments";
+import {
   buildRequestSummary,
   hasBookingErrors,
   submitBookingRequest,
   validateBooking,
   type BookingErrors,
 } from "@/lib/booking-request";
+import { defaultBookingDate } from "@/lib/salon-time";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -43,8 +50,9 @@ function Home() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [day, setDay] = useState("");
-  const [time, setTime] = useState<(typeof TIMES)[number]>("Morning");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [appointmentRef, setAppointmentRef] = useState("");
   const [note, setNote] = useState("");
   const [copied, setCopied] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -81,6 +89,11 @@ function Home() {
   }, [menuOpen]);
 
   useEffect(() => {
+    setAppointmentRef(createAppointmentRef());
+    setDate((current) => current || defaultBookingDate());
+  }, []);
+
+  useEffect(() => {
     function onScroll() {
       setScrolled(window.scrollY > 28);
     }
@@ -111,15 +124,29 @@ function Home() {
     setCopied(false);
   }
 
+  const appointment = useMemo<SavedAppointment | undefined>(() => {
+    if (!appointmentRef || !date || !time || !name.trim()) return undefined;
+    return {
+      ref: appointmentRef,
+      name: name.trim(),
+      date,
+      time,
+      services: selected.map((item) => item.name),
+      note: note.trim(),
+      createdAt: "",
+    };
+  }, [appointmentRef, date, time, name, note, selected]);
+
   const request = buildRequestSummary({
     name,
     phone,
     email,
-    day,
+    date,
     time,
     note,
     agreed,
     selected,
+    appointment,
   });
 
   async function copyRequest() {
@@ -233,6 +260,13 @@ function Home() {
               >
                 Request a time
               </a>
+              <Link
+                to="/appointment"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
+                onClick={() => setMenuOpen(false)}
+              >
+                My appointment
+              </Link>
               <a
                 href={`tel:${SALON.phoneTel}`}
                 className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
@@ -402,12 +436,14 @@ function Home() {
             name={name}
             phone={phone}
             email={email}
-            day={day}
+            date={date}
             time={time}
             note={note}
             copied={copied}
             agreed={agreed}
             request={request}
+            appointment={appointment}
+            appointmentRef={appointmentRef}
             onToggleId={(id) => {
               const item = findService(id);
               if (item) toggle(item);
@@ -415,7 +451,7 @@ function Home() {
             onName={setName}
             onPhone={setPhone}
             onEmail={setEmail}
-            onDay={setDay}
+            onDate={setDate}
             onTime={setTime}
             onNote={setNote}
             onAgreed={setAgreed}
@@ -431,6 +467,11 @@ function Home() {
             </p>
             <p className="mt-1">
               Call {SALON.phoneDisplay}. Thank you for choosing {SALON.name}.
+            </p>
+            <p className="mt-3">
+              <Link to="/appointment" className="text-wine underline-offset-4 hover:underline">
+                View your appointment
+              </Link>
             </p>
           </footer>
         </section>
@@ -735,17 +776,19 @@ function BookingPanel({
   name,
   phone,
   email,
-  day,
+  date,
   time,
   note,
   copied,
   agreed,
   request,
+  appointment,
+  appointmentRef,
   onToggleId,
   onName,
   onPhone,
   onEmail,
-  onDay,
+  onDate,
   onTime,
   onNote,
   onAgreed,
@@ -756,18 +799,20 @@ function BookingPanel({
   name: string;
   phone: string;
   email: string;
-  day: string;
-  time: (typeof TIMES)[number];
+  date: string;
+  time: string;
   note: string;
   copied: boolean;
   agreed: boolean;
   request: string;
+  appointment?: SavedAppointment;
+  appointmentRef: string;
   onToggleId: (id: string) => void;
   onName: (value: string) => void;
   onPhone: (value: string) => void;
   onEmail: (value: string) => void;
-  onDay: (value: string) => void;
-  onTime: (value: (typeof TIMES)[number]) => void;
+  onDate: (value: string) => void;
+  onTime: (value: string) => void;
   onNote: (value: string) => void;
   onAgreed: (value: boolean) => void;
   onCopy: () => void;
@@ -776,6 +821,7 @@ function BookingPanel({
   const [honey, setHoney] = useState("");
   const [errors, setErrors] = useState<BookingErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [savedAppointment, setSavedAppointment] = useState<SavedAppointment | undefined>();
   const sending = status === "sending";
 
   function clearFieldError(field: keyof BookingErrors) {
@@ -789,11 +835,35 @@ function BookingPanel({
     if (status === "error") setStatus("idle");
   }
 
+  function currentAppointment(): SavedAppointment {
+    return {
+      ref: appointment?.ref || appointmentRef || createAppointmentRef(),
+      name: name.trim(),
+      date,
+      time,
+      services: selected.map((item) => item.name),
+      note: note.trim(),
+      createdAt: new Date().toISOString(),
+    };
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending) return;
 
-    const fields = { name, phone, email, day, time, note, agreed, selected, honey };
+    const nextAppointment = currentAppointment();
+    const fields = {
+      name,
+      phone,
+      email,
+      date,
+      time,
+      note,
+      agreed,
+      selected,
+      honey,
+      appointment: nextAppointment,
+    };
     const nextErrors = validateBooking(fields);
     setErrors(nextErrors);
     if (hasBookingErrors(nextErrors)) {
@@ -804,13 +874,15 @@ function BookingPanel({
     setStatus("sending");
     try {
       await submitBookingRequest(fields);
+      saveAppointment(nextAppointment);
+      setSavedAppointment(nextAppointment);
       setStatus("success");
     } catch {
       setStatus("error");
     }
   }
 
-  if (status === "success") {
+  if (status === "success" && savedAppointment) {
     return (
       <section id="book" className="scroll-mt-24 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
         <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Your visit</p>
@@ -823,13 +895,32 @@ function BookingPanel({
             This does not charge a card. If you need the salon sooner, call {SALON.phoneDisplay}.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setStatus("idle")}
-          className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-wine px-5 font-medium text-on-wine"
-        >
-          Edit or send another request
-        </button>
+        <div className="mt-5">
+          <AppointmentActions appointment={savedAppointment} />
+        </div>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Link
+            to="/appointment"
+            search={{
+              ref: savedAppointment.ref,
+              name: savedAppointment.name,
+              date: savedAppointment.date,
+              time: savedAppointment.time,
+              services: savedAppointment.services.join(" · "),
+              note: savedAppointment.note || undefined,
+            }}
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-wine px-5 font-medium text-on-wine"
+          >
+            View your appointment
+          </Link>
+          <button
+            type="button"
+            onClick={() => setStatus("idle")}
+            className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5"
+          >
+            Edit or send another request
+          </button>
+        </div>
       </section>
     );
   }
@@ -936,33 +1027,22 @@ function BookingPanel({
               </span>
             ) : null}
           </label>
-          <label className="block text-sm">
-            Day you want
-            <input
-              value={day}
-              onChange={(event) => {
-                onDay(event.target.value);
-                onResetCopied();
-              }}
-              placeholder="Friday afternoon"
-              className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
-            />
-          </label>
-          <label className="block text-sm">
-            Time of day
-            <select
-              value={time}
-              onChange={(event) => {
-                onTime(event.target.value as (typeof TIMES)[number]);
-                onResetCopied();
-              }}
-              className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-3 outline-none focus:border-wine"
-            >
-              {TIMES.map((option) => (
-                <option key={option}>{option}</option>
-              ))}
-            </select>
-          </label>
+          <DateTimePicker
+            date={date}
+            time={time}
+            dateError={errors.date}
+            timeError={errors.time}
+            onDate={(value) => {
+              onDate(value);
+              onResetCopied();
+              clearFieldError("date");
+            }}
+            onTime={(value) => {
+              onTime(value);
+              onResetCopied();
+              clearFieldError("time");
+            }}
+          />
         </div>
 
         {errors.contact ? (
