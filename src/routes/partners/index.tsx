@@ -4,6 +4,7 @@ import { CalendarDays, MessageCircle, Network, UserPlus, CalendarCheck } from "l
 import { PartnershipFeeNote, PartnershipTerms } from "@/components/partnership-terms";
 import { PartnerFooter, SiteHeader } from "@/components/site-header";
 import {
+  BUSINESS_TYPES,
   HIRE_ROLES,
   PARTNER_BENEFITS,
   PARTNER_BRAND,
@@ -14,6 +15,7 @@ import {
   PARTNER_SUCCESS_MESSAGE,
   PARTNERSHIP_FEE_LABEL,
   PARTNERSHIP_NO_CHARGE,
+  type BusinessType,
   type HireIntent,
   type HireRoleId,
 } from "@/data/partnership";
@@ -35,7 +37,7 @@ export const Route = createFileRoute("/partners/")({
       {
         name: "description",
         content:
-          "Nail and beauty salon owners can apply to the mySpa.care partner program for local client referrals, marketing, networking, and hiring help.",
+          "Salons, spas, med spas, and wellness centers can apply to the mySpa.care partner program for local client referrals, marketing, networking, and hiring help.",
       },
     ],
   }),
@@ -43,6 +45,7 @@ export const Route = createFileRoute("/partners/")({
 
 const EMPTY_FIELDS: PartnerFields = {
   businessName: "",
+  businessType: "",
   ownerName: "",
   phone: "",
   email: "",
@@ -141,12 +144,12 @@ function PartnersPage() {
     <div className="min-h-dvh text-ink">
       <SiteHeader variant="page" />
       <main className="mx-auto max-w-3xl px-4 pt-[calc(var(--site-header-h)+1.5rem)] pb-16 sm:px-6">
-        <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Salon owners</p>
+        <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Business owners</p>
         <h1 className="mt-2 font-display text-4xl font-medium tracking-tight">Become a Partner</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          {PARTNER_BRAND} partners with nail and beauty salon owners. Partners can receive local
-          client referrals, marketing and networking support, and later access to licensed nail
-          techs, estheticians, and helpers. {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
+          {PARTNER_BRAND} partners with salons, spas, med spas, and wellness centers. Partners can
+          receive local client referrals, marketing and networking support, and later access to
+          licensed beauty and wellness professionals. {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
         </p>
         <PartnershipFeeNote />
 
@@ -169,7 +172,7 @@ function PartnersPage() {
             <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Sign-up</p>
             <h2 className="mt-2 font-display text-3xl font-medium">Partner application</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Tell us about your salon. Required fields are marked. Your application is sent privately
+              Tell us about your business. Required fields are marked. Your application is sent privately
               to {PARTNER_BRAND} and is not posted on this site.
             </p>
 
@@ -184,6 +187,17 @@ function PartnersPage() {
                   onChange={(value) => {
                     update("businessName", value);
                     clearError("businessName");
+                  }}
+                />
+                <SelectField
+                  label="Business type"
+                  required
+                  value={fields.businessType}
+                  error={errors.businessType}
+                  options={BUSINESS_TYPES}
+                  onChange={(value) => {
+                    update("businessType", value as "" | BusinessType);
+                    clearError("businessType");
                   }}
                 />
                 <Field
@@ -469,6 +483,52 @@ function PartnerBenefits() {
         })}
       </ul>
     </section>
+  );
+}
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  error,
+  required,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  required?: boolean;
+  options: readonly string[];
+}) {
+  const errorId = error ? `partner-${label.toLowerCase().replace(/\s+/g, "-")}-error` : undefined;
+  return (
+    <label className="block text-sm">
+      {label}
+      {required ? <span className="text-wine"> *</span> : null}
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={`mt-1 w-full rounded-xl border bg-bg px-3 py-3 outline-none focus:border-wine ${
+          error ? "border-wine" : "border-line"
+        }`}
+        aria-invalid={Boolean(error)}
+        aria-describedby={errorId}
+        required={required}
+      >
+        <option value="">Select a business type</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+      {error ? (
+        <span id={errorId} className="mt-1 block text-sm text-wine">
+          {error}
+        </span>
+      ) : null}
+    </label>
   );
 }
 

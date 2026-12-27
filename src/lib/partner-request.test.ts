@@ -24,6 +24,7 @@ import {
 
 const base: PartnerFields = {
   businessName: "  Riverbend Nails  ",
+  businessType: "Nail salon",
   ownerName: "Alex Rivera",
   phone: "470-555-0144",
   email: "alex@example.com",
@@ -61,10 +62,11 @@ function hangingFetch(_input: RequestInfo | URL, init?: RequestInit) {
 }
 
 describe("validatePartner", () => {
-  it("requires business, owner, phone, email, city, state, and all four agreements", () => {
+  it("requires business, business type, owner, phone, email, city, state, and all four agreements", () => {
     const errors = validatePartner({
       ...base,
       businessName: " ",
+      businessType: "",
       ownerName: "",
       phone: "",
       email: "",
@@ -76,6 +78,7 @@ describe("validatePartner", () => {
       acceptNoGuarantee: false,
     });
     assert.equal(errors.businessName, "Please enter your business name.");
+    assert.equal(errors.businessType, "Please select your business type.");
     assert.equal(errors.ownerName, "Please enter the owner name.");
     assert.equal(errors.phone, "Please enter a phone number.");
     assert.equal(errors.email, "Please enter an email address.");
@@ -118,6 +121,7 @@ describe("buildPartnerFormSubmitPayload", () => {
     assert.equal(payload._subject, "mySpa.care — New Partner Sign-up from Riverbend Nails");
     assert.equal(partnerSubject("Riverbend Nails"), payload._subject);
     assert.equal(payload["Business Name"], "Riverbend Nails");
+    assert.equal(payload["Business Type"], "Nail salon");
     assert.equal(payload["Owner Name"], "Alex Rivera");
     assert.equal(payload.Phone, "470-555-0144");
     assert.equal(payload.Email, "alex@example.com");
@@ -262,6 +266,7 @@ describe("submitPartnerRequest", () => {
   it("round-trips partner fields for the API relay", () => {
     const parsed = parsePartnerFields(serializePartnerFields(base));
     assert.equal(parsed?.businessName, base.businessName);
+    assert.equal(parsed?.businessType, "Nail salon");
     assert.equal(parsed?.acceptWorkmanship, true);
     assert.equal(parsed?.acceptNoGuarantee, true);
     assert.equal(parsed?.locationCount, "3");

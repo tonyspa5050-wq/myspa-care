@@ -1,4 +1,5 @@
 import {
+  BUSINESS_TYPES,
   HIRE_INTENTS,
   HIRE_ROLES,
   PARTNER_API_PATH,
@@ -10,6 +11,7 @@ import {
   PARTNERSHIP_FEE_LABEL,
   PARTNERSHIP_FEE_NOTE,
   PARTNERSHIP_NO_CHARGE,
+  type BusinessType,
   type HireIntent,
   type HireRoleId,
 } from "../data/partnership.ts";
@@ -27,9 +29,11 @@ export const PARTNER_SUBMIT_TIMEOUT_MS = BOOKING_SUBMIT_TIMEOUT_MS;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HIRE_ROLE_IDS = new Set<string>(HIRE_ROLES.map((role) => role.id));
+const BUSINESS_TYPE_SET = new Set<string>(BUSINESS_TYPES);
 
 export type PartnerFields = {
   businessName: string;
+  businessType: "" | BusinessType;
   ownerName: string;
   phone: string;
   email: string;
@@ -52,6 +56,7 @@ export type PartnerFields = {
 
 export type PartnerErrors = {
   businessName?: string;
+  businessType?: string;
   ownerName?: string;
   phone?: string;
   email?: string;
@@ -95,6 +100,10 @@ export function isHireRoleId(value: string): value is HireRoleId {
   return HIRE_ROLE_IDS.has(value);
 }
 
+export function isBusinessType(value: string): value is BusinessType {
+  return BUSINESS_TYPE_SET.has(value);
+}
+
 export function hireIntentLabel(intent: PartnerFields["hireIntent"]) {
   if (intent === "yes") return "Yes";
   if (intent === "no") return "No";
@@ -115,6 +124,9 @@ export function validatePartner(fields: PartnerFields): PartnerErrors {
 
   if (!fields.businessName.trim()) {
     errors.businessName = "Please enter your business name.";
+  }
+  if (!fields.businessType || !isBusinessType(fields.businessType)) {
+    errors.businessType = "Please select your business type.";
   }
   if (!fields.ownerName.trim()) {
     errors.ownerName = "Please enter the owner name.";
@@ -158,6 +170,7 @@ export function validatePartner(fields: PartnerFields): PartnerErrors {
 export function hasPartnerErrors(errors: PartnerErrors) {
   return Boolean(
     errors.businessName ||
+      errors.businessType ||
       errors.ownerName ||
       errors.phone ||
       errors.email ||
@@ -183,6 +196,7 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
     _captcha: "false",
     _honey: fields.honey ?? "",
     "Business Name": fields.businessName.trim(),
+    "Business Type": fields.businessType || "—",
     "Owner Name": fields.ownerName.trim(),
     Phone: fields.phone.trim(),
     Email: email,
@@ -225,6 +239,7 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
 export function serializePartnerFields(fields: PartnerFields) {
   return {
     businessName: fields.businessName,
+    businessType: fields.businessType,
     ownerName: fields.ownerName,
     phone: fields.phone,
     email: fields.email,
@@ -250,6 +265,8 @@ export function parsePartnerFields(input: unknown): PartnerFields | null {
   if (!input || typeof input !== "object") return null;
   const value = input as Record<string, unknown>;
   if (typeof value.businessName !== "string") return null;
+  if (typeof value.businessType !== "string") return null;
+  if (value.businessType !== "" && !isBusinessType(value.businessType)) return null;
   if (typeof value.ownerName !== "string") return null;
   if (typeof value.phone !== "string") return null;
   if (typeof value.email !== "string") return null;
@@ -275,6 +292,7 @@ export function parsePartnerFields(input: unknown): PartnerFields | null {
 
   return {
     businessName: value.businessName,
+    businessType: value.businessType,
     ownerName: value.ownerName,
     phone: value.phone,
     email: value.email,

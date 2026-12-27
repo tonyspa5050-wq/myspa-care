@@ -17,7 +17,9 @@ import {
   PARTNERSHIP_FEE_PER_LOCATION,
   PARTNERSHIP_FOUNDING_RATE_LOCK,
   PARTNERSHIP_NO_CHARGE,
+  PARTNERSHIP_MEDICAL_RESPONSIBILITY,
   PARTNERSHIP_TERMS_POINTS,
+  BUSINESS_TYPES,
 } from "../data/partnership.ts";
 
 const homepage = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
@@ -97,7 +99,10 @@ describe("partner sign-up page", () => {
     assert.match(footer, /export function PartnerFooter/);
     assert.match(footer, /\{PARTNER_BRAND\}/);
     assert.match(footer, /PARTNER_FOOTER_BLURB/);
-    assert.match(partnership, /Connecting clients, partner salons, and licensed beauty professionals/);
+    assert.match(
+      partnership,
+      /Connecting clients, partner salons, spas, med spas, and wellness centers, and licensed beauty professionals/,
+    );
     const partnerFooter = footer.slice(footer.indexOf("export function PartnerFooter"));
     assert.doesNotMatch(partnerFooter, /SALON\.address/);
     assert.doesNotMatch(partnerFooter, /SALON\.hours/);
@@ -187,6 +192,32 @@ describe("partner sign-up page", () => {
     assert.match(partnersPage, /What partners get/);
     assert.match(partnersPage, /PARTNER_BENEFITS/);
     assert.ok(partnersPage.indexOf("<PartnerBenefits") < partnersPage.indexOf("Partner application"));
+  });
+
+  it("welcomes salons, spas, med spas, and wellness centers", () => {
+    assert.match(partnersPage, /salons, spas, med spas, and wellness centers/);
+    assert.match(homepage, /Own a salon, spa, med spa, or wellness center\?/);
+    assert.match(homepage, /salons, spas, med spas, and wellness centers/);
+    assert.doesNotMatch(partnersPage, /nail and beauty salon owners/);
+    assert.doesNotMatch(homepage, /Own a nail or beauty salon\?/);
+    assert.deepEqual(BUSINESS_TYPES, [
+      "Nail salon",
+      "Beauty/hair salon",
+      "Day spa",
+      "Med spa / aesthetics",
+      "Wellness center (IV infusion, etc.)",
+      "Other",
+    ]);
+    assert.match(partnersPage, /Business type/);
+    assert.match(partnersPage, /BUSINESS_TYPES/);
+    assert.match(partnerRequest, /Business Type/);
+    assert.equal(
+      PARTNERSHIP_MEDICAL_RESPONSIBILITY,
+      "Partners offering medical or injectable services (such as Botox or IV infusion) are solely responsible for holding all required licenses, medical supervision, and compliance with state law, and mySpa.care does not provide or verify medical services.",
+    );
+    assert.equal(PARTNERSHIP_TERMS_POINTS.includes(PARTNERSHIP_MEDICAL_RESPONSIBILITY), true);
+    assert.match(PARTNERSHIP_NO_GUARANTEE_FULL, /does not guarantee any number of clients, bookings, or income/);
+    assert.match(PARTNERSHIP_FEE_LABEL, /per location/);
   });
 
   it("does not publish submitted partner applications", () => {
