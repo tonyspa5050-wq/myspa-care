@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarDays, MessageCircle, Network, UserPlus, CalendarCheck } from "lucide-react";
 import { PartnershipFeeNote, PartnershipTerms } from "@/components/partnership-terms";
 import { PartnerFooter, SiteHeader } from "@/components/site-header";
 import {
   HIRE_ROLES,
+  PARTNER_BENEFITS,
   PARTNER_BRAND,
   PARTNER_CHECKBOX_INFO,
   PARTNER_CHECKBOX_NO_GUARANTEE,
@@ -147,6 +149,8 @@ function PartnersPage() {
           techs, estheticians, and helpers. {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
         </p>
         <PartnershipFeeNote />
+
+        <PartnerBenefits />
 
         {status === "success" ? (
           <section className="mt-8 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
@@ -441,6 +445,30 @@ function PartnersPage() {
         <PartnerFooter extraTopClass="mt-10" />
       </main>
     </div>
+  );
+}
+
+const BENEFIT_ICONS = [Network, CalendarCheck, CalendarDays, MessageCircle, UserPlus];
+
+function PartnerBenefits() {
+  return (
+    <section className="mt-6 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7" aria-labelledby="partner-benefits-heading">
+      <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Partner tools</p>
+      <h2 id="partner-benefits-heading" className="mt-2 font-display text-3xl font-medium">
+        What partners get
+      </h2>
+      <ul className="mt-4 grid gap-3">
+        {PARTNER_BENEFITS.map((benefit, index) => {
+          const Icon = BENEFIT_ICONS[index] ?? Network;
+          return (
+            <li key={benefit} className="flex items-start gap-3 rounded-xl bg-bg px-4 py-3 text-sm leading-relaxed">
+              <Icon className="mt-0.5 size-5 shrink-0 text-wine" aria-hidden />
+              <span>{benefit}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

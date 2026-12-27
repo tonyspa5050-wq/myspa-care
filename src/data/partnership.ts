@@ -29,6 +29,17 @@ export const PARTNERSHIP_NO_GUARANTEE_FULL =
 export const PARTNERSHIP_NO_GUARANTEE_SUMMARY =
   "mySpa.care gives your business access to its network and will do its best to promote your business locally. mySpa.care does not guarantee any number of clients, bookings, or income. Results depend on your own service, sanitation, atmosphere, customer service, and communication.";
 
+export const PARTNERSHIP_TOOLS_SENTENCE =
+  "mySpa.care also provides convenient tools, such as online booking, reservations, and calendar scheduling, to help partners communicate with their clients.";
+
+export const PARTNER_BENEFITS = [
+  "Access to the mySpa.care network and promotion of your business name locally, in your city, and across your state.",
+  "Easy online booking and reservations for your clients.",
+  "A calendar to keep your appointments organized.",
+  "Smooth, clear communication with your clients about their bookings.",
+  "Connection to licensed beauty professionals when you need to hire.",
+] as const;
+
 export const HIRE_INTENTS = ["yes", "no", "maybe"] as const;
 export type HireIntent = (typeof HIRE_INTENTS)[number];
 

@@ -6,6 +6,7 @@ import {
   PARTNERSHIP_NO_GUARANTEE_SUMMARY,
   PARTNERSHIP_NO_GUARANTEE_TITLE,
   PARTNERSHIP_TERMS_POINTS,
+  PARTNERSHIP_TOOLS_SENTENCE,
 } from "@/data/partnership";
 
 export function PartnershipFeeNote() {
@@ -50,11 +51,13 @@ export function PartnershipTerms({
         <div className="mt-5 rounded-xl bg-bg p-4">
           <h3 className="font-display text-xl font-medium">{PARTNERSHIP_NO_GUARANTEE_TITLE}</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted">{PARTNERSHIP_NO_GUARANTEE_SUMMARY}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{PARTNERSHIP_TOOLS_SENTENCE}</p>
         </div>
       ) : (
         <div className="mt-5">
           <h3 className="font-display text-2xl font-medium">{PARTNERSHIP_NO_GUARANTEE_TITLE}</h3>
           <p className="mt-2 text-sm leading-relaxed">{PARTNERSHIP_NO_GUARANTEE_FULL}</p>
+          <p className="mt-2 text-sm leading-relaxed">{PARTNERSHIP_TOOLS_SENTENCE}</p>
         </div>
       )}
     </section>
