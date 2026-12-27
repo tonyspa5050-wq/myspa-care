@@ -1,0 +1,42 @@
+export const PARTNER_BRAND = "mySpa.care";
+
+export const PARTNER_PAGE_PATH = "/partners";
+export const PARTNER_TERMS_PATH = "/partners/terms";
+export const PARTNER_API_PATH = "/api/partner";
+
+export const PARTNER_SUCCESS_MESSAGE =
+  "Thank you! mySpa.care received your partner application and will contact you soon.";
+
+export const PARTNER_CHECKBOX_INFO =
+  "I confirm the information I provided is correct and I am responsible for it.";
+
+export const PARTNER_CHECKBOX_TERMS =
+  "I accept the mySpa.care Partnership Terms & Policy, including a partnership fee (monthly or annual) for marketing and networking. The fee amount will be confirmed before I am charged.";
+
+export const PARTNER_CHECKBOX_WORKMANSHIP =
+  "I understand mySpa.care does not guarantee my workmanship. My business is fully responsible for the quality of our work, our services, and our professional conduct with every client referred to us.";
+
+export const HIRE_INTENTS = ["yes", "no", "maybe"] as const;
+export type HireIntent = (typeof HIRE_INTENTS)[number];
+
+export const HIRE_ROLES = [
+  { id: "nail-tech", label: "Nail tech" },
+  { id: "esthetician", label: "Esthetician" },
+  { id: "general-helper", label: "General helper" },
+  { id: "other", label: "Other" },
+] as const;
+
+export type HireRoleId = (typeof HIRE_ROLES)[number]["id"];
+
+export const PARTNERSHIP_FEE_LABEL = "TBA";
+
+export const PARTNERSHIP_TERMS_POINTS = [
+  "mySpa.care runs a partner program for nail and beauty salon owners. Partners may receive local client referrals, marketing and networking support, and later help hiring licensed nail techs, estheticians, and helpers.",
+  "Partnership includes a fee for marketing and networking. The fee may be monthly or annual. The amount is TBA (to be announced).",
+  "Signing up on this form does not charge you. mySpa.care will confirm the fee amount with you before any charge.",
+  "You are responsible for the information you submit. Please make sure your business name, owner name, contact details, and other answers are correct.",
+  "mySpa.care does not guarantee a partner's workmanship. Each partner business must warrant the quality of its own work and its work ethics.",
+  "Your business is fully responsible for the quality of your work, your services, and your professional conduct with every client referred to you.",
+  "mySpa.care may decline or end a partnership if the information provided is incomplete or inaccurate, or if the partnership is not a good fit.",
+  "mySpa.care will contact you using the phone number or email you provide. This form does not create a client booking and does not take a card payment.",
+] as const;

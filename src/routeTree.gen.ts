@@ -15,6 +15,9 @@ import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ApiAvailabilityRouteImport } from './routes/api/availability'
 import { Route as ApiBookingRouteImport } from './routes/api/booking'
 import { Route as ApiCalendarRouteImport } from './routes/api/calendar'
+import { Route as ApiPartnerRouteImport } from './routes/api/partner'
+import { Route as PartnersIndexRouteImport } from './routes/partners/index'
+import { Route as PartnersTermsRouteImport } from './routes/partners/terms'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +49,21 @@ const ApiCalendarRoute = ApiCalendarRouteImport.update({
   path: '/api/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPartnerRoute = ApiPartnerRouteImport.update({
+  id: '/api/partner',
+  path: '/api/partner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersIndexRoute = PartnersIndexRouteImport.update({
+  id: '/partners/',
+  path: '/partners/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersTermsRoute = PartnersTermsRouteImport.update({
+  id: '/partners/terms',
+  path: '/partners/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +72,9 @@ export interface FileRoutesByFullPath {
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
+  '/api/partner': typeof ApiPartnerRoute
+  '/partners/terms': typeof PartnersTermsRoute
+  '/partners/': typeof PartnersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +83,9 @@ export interface FileRoutesByTo {
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
+  '/api/partner': typeof ApiPartnerRoute
+  '/partners/terms': typeof PartnersTermsRoute
+  '/partners': typeof PartnersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +95,9 @@ export interface FileRoutesById {
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
+  '/api/partner': typeof ApiPartnerRoute
+  '/partners/terms': typeof PartnersTermsRoute
+  '/partners/': typeof PartnersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +108,9 @@ export interface FileRouteTypes {
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
+    | '/api/partner'
+    | '/partners/terms'
+    | '/partners/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +119,9 @@ export interface FileRouteTypes {
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
+    | '/api/partner'
+    | '/partners/terms'
+    | '/partners'
   id:
     | '__root__'
     | '/'
@@ -97,6 +130,9 @@ export interface FileRouteTypes {
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
+    | '/api/partner'
+    | '/partners/terms'
+    | '/partners/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +142,9 @@ export interface RootRouteChildren {
   ApiAvailabilityRoute: typeof ApiAvailabilityRoute
   ApiBookingRoute: typeof ApiBookingRoute
   ApiCalendarRoute: typeof ApiCalendarRoute
+  ApiPartnerRoute: typeof ApiPartnerRoute
+  PartnersTermsRoute: typeof PartnersTermsRoute
+  PartnersIndexRoute: typeof PartnersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +191,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/partner': {
+      id: '/api/partner'
+      path: '/api/partner'
+      fullPath: '/api/partner'
+      preLoaderRoute: typeof ApiPartnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners/': {
+      id: '/partners/'
+      path: '/partners'
+      fullPath: '/partners/'
+      preLoaderRoute: typeof PartnersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners/terms': {
+      id: '/partners/terms'
+      path: '/partners/terms'
+      fullPath: '/partners/terms'
+      preLoaderRoute: typeof PartnersTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +222,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAvailabilityRoute: ApiAvailabilityRoute,
   ApiBookingRoute: ApiBookingRoute,
   ApiCalendarRoute: ApiCalendarRoute,
+  ApiPartnerRoute: ApiPartnerRoute,
+  PartnersTermsRoute: PartnersTermsRoute,
+  PartnersIndexRoute: PartnersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

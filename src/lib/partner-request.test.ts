@@ -1,0 +1,237 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  PARTNER_CHECKBOX_INFO,
+  PARTNER_CHECKBOX_TERMS,
+  PARTNER_CHECKBOX_WORKMANSHIP,
+} from "../data/partnership.ts";
+import { FORMSUBMIT_ENDPOINT } from "./booking-request.ts";
+import {
+  PARTNER_SUBMIT_TIMEOUT_MS,
+  PartnerNetworkError,
+  buildPartnerFormSubmitPayload,
+  hasPartnerErrors,
+  parsePartnerFields,
+  partnerSubject,
+  postPartnerFormSubmit,
+  relayPartnerRequest,
+  serializePartnerFields,
+  submitPartnerRequest,
+  validatePartner,
+  type PartnerFields,
+} from "./partner-request.ts";
+
+const base: PartnerFields = {
+  businessName: "  Riverbend Nails  ",
+  ownerName: "Alex Rivera",
+  phone: "470-555-0144",
+  email: "alex@example.com",
+  address: "12 Main St",
+  city: "Barnesville",
+  state: "GA",
+  zip: "30204",
+  yearsInBusiness: "6",
+  employeeCount: "4",
+  hireIntent: "yes",
+  hireRoles: ["nail-tech", "general-helper"],
+  notes: "Looking for weekend help",
+  confirmInfo: true,
+  acceptTerms: true,
+  acceptWorkmanship: true,
+};
+
+function jsonResponse(body: unknown, status = 200, contentType = "application/json") {
+  return new Response(typeof body === "string" ? body : JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": contentType },
+  });
+}
+
+function hangingFetch(_input: RequestInfo | URL, init?: RequestInit) {
+  return new Promise<Response>((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => {
+      const error = new Error("Aborted");
+      error.name = "AbortError";
+      reject(error);
+    });
+  });
+}
+
+describe("validatePartner", () => {
+  it("requires business, owner, phone, email, city, state, and all three agreements", () => {
+    const errors = validatePartner({
+      ...base,
+      businessName: " ",
+      ownerName: "",
+      phone: "",
+      email: "",
+      city: "",
+      state: " ",
+      confirmInfo: false,
+      acceptTerms: false,
+      acceptWorkmanship: false,
+    });
+    assert.equal(errors.businessName, "Please enter your business name.");
+    assert.equal(errors.ownerName, "Please enter the owner name.");
+    assert.equal(errors.phone, "Please enter a phone number.");
+    assert.equal(errors.email, "Please enter an email address.");
+    assert.equal(errors.city, "Please enter the city.");
+    assert.equal(errors.state, "Please enter the state.");
+    assert.equal(errors.confirmInfo, "Please confirm that the information you provided is correct.");
+    assert.equal(errors.acceptTerms, "Please accept the mySpa.care Partnership Terms & Policy.");
+    assert.equal(
+      errors.acceptWorkmanship,
+      "Please confirm that your business is responsible for its own workmanship and conduct.",
+    );
+    assert.equal(hasPartnerErrors(errors), true);
+  });
+
+  it("rejects an invalid email", () => {
+    const errors = validatePartner({ ...base, email: "not-an-email" });
+    assert.equal(errors.email, "Please enter a valid email address.");
+  });
+});
+
+describe("buildPartnerFormSubmitPayload", () => {
+  it("uses the mySpa.care subject and includes the three agreements", () => {
+    const payload = buildPartnerFormSubmitPayload(base);
+    assert.equal(payload._subject, "mySpa.care — New Partner Sign-up from Riverbend Nails");
+    assert.equal(partnerSubject("Riverbend Nails"), payload._subject);
+    assert.equal(payload["Business Name"], "Riverbend Nails");
+    assert.equal(payload["Owner Name"], "Alex Rivera");
+    assert.equal(payload.Phone, "470-555-0144");
+    assert.equal(payload.Email, "alex@example.com");
+    assert.equal(payload.City, "Barnesville");
+    assert.equal(payload.State, "GA");
+    assert.equal(payload["Would Like to Hire More People"], "Yes");
+    assert.match(payload["Roles to Hire"], /Nail tech/);
+    assert.equal(payload["Information Confirmation"], PARTNER_CHECKBOX_INFO);
+    assert.equal(payload["Partnership Terms"], PARTNER_CHECKBOX_TERMS);
+    assert.equal(payload["Workmanship Statement"], PARTNER_CHECKBOX_WORKMANSHIP);
+    assert.match(payload["Workmanship Statement"], /mySpa\.care does not guarantee my workmanship/);
+    assert.match(payload["Partnership Fee"], /TBA/);
+    assert.match(payload["Partnership Fee"], /does not charge/);
+    assert.equal(payload._replyto, "alex@example.com");
+    assert.doesNotMatch(payload._subject, /CT Nails/);
+  });
+});
+
+describe("postPartnerFormSubmit", () => {
+  it("posts the partner payload to FormSubmit without a live network call", async () => {
+    const calls: Array<{ url: string; body: Record<string, string> }> = [];
+    const outcome = await postPartnerFormSubmit(base, {
+      fetch: async (input, init) => {
+        calls.push({
+          url: String(input),
+          body: JSON.parse(String(init?.body)) as Record<string, string>,
+        });
+        return jsonResponse(
+          { success: "true", message: "The form was submitted successfully." },
+          200,
+          "text/html; charset=UTF-8",
+        );
+      },
+    });
+
+    assert.equal(outcome, "sent");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]?.url, FORMSUBMIT_ENDPOINT);
+    assert.equal(calls[0]?.body._subject, "mySpa.care — New Partner Sign-up from Riverbend Nails");
+    assert.equal(calls[0]?.body["Workmanship Acknowledgment"], "Yes");
+  });
+
+  it("treats a slow FormSubmit reply as ambiguous instead of throwing", async () => {
+    const outcome = await postPartnerFormSubmit(base, {
+      timeoutMs: 20,
+      fetch: hangingFetch,
+    });
+    assert.equal(outcome, "ambiguous");
+  });
+});
+
+describe("relayPartnerRequest", () => {
+  it("treats an opaque FormSubmit HTML response as delivered", async () => {
+    const result = await relayPartnerRequest(base, {
+      fetch: async () => jsonResponse("<html>Thanks</html>", 200, "text/html"),
+    });
+    assert.equal(result.outcome, "ambiguous");
+  });
+
+  it("does not call FormSubmit when the honeypot is filled", async () => {
+    let called = false;
+    const result = await relayPartnerRequest(
+      { ...base, honey: "bot" },
+      {
+        fetch: async () => {
+          called = true;
+          return jsonResponse({ success: "true" });
+        },
+      },
+    );
+    assert.equal(called, false);
+    assert.equal(result.outcome, "sent");
+  });
+});
+
+describe("submitPartnerRequest", () => {
+  it("uses a 30 second timeout and posts to the same-origin partner API", async () => {
+    assert.equal(PARTNER_SUBMIT_TIMEOUT_MS, 30_000);
+    const calls: string[] = [];
+    const result = await submitPartnerRequest(base, {
+      isOnline: () => true,
+      fetch: async (input, init) => {
+        calls.push(String(input));
+        const payload = parsePartnerFields(JSON.parse(String(init?.body)));
+        assert.equal(payload?.businessName, "  Riverbend Nails  ");
+        return jsonResponse({ ok: true, outcome: "sent" });
+      },
+    });
+    assert.deepEqual(calls, ["/api/partner"]);
+    assert.equal(result.outcome, "sent");
+  });
+
+  it("treats a timeout as sent so a late FormSubmit email is not shown as a failure", async () => {
+    const result = await submitPartnerRequest(base, {
+      timeoutMs: 20,
+      isOnline: () => true,
+      fetch: hangingFetch,
+    });
+    assert.equal(result.outcome, "ambiguous");
+  });
+
+  it("treats an opaque API response as sent", async () => {
+    const result = await submitPartnerRequest(base, {
+      isOnline: () => true,
+      fetch: async () => jsonResponse("<html>ok</html>", 200, "text/html"),
+    });
+    assert.equal(result.outcome, "ambiguous");
+  });
+
+  it("treats a rejected relay reply as sent while the device is online", async () => {
+    const result = await submitPartnerRequest(base, {
+      isOnline: () => true,
+      fetch: async () => jsonResponse({ ok: false, rejected: true }, 502),
+    });
+    assert.equal(result.outcome, "ambiguous");
+  });
+
+  it("throws only when the device is offline", async () => {
+    await assert.rejects(
+      () =>
+        submitPartnerRequest(base, {
+          isOnline: () => false,
+          fetch: async () => {
+            throw new Error("should not fetch while offline");
+          },
+        }),
+      PartnerNetworkError,
+    );
+  });
+
+  it("round-trips partner fields for the API relay", () => {
+    const parsed = parsePartnerFields(serializePartnerFields(base));
+    assert.equal(parsed?.businessName, base.businessName);
+    assert.equal(parsed?.acceptWorkmanship, true);
+    assert.deepEqual(parsed?.hireRoles, ["nail-tech", "general-helper"]);
+  });
+});

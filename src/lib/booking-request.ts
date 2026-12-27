@@ -313,8 +313,8 @@ async function readResponseText(response: Response) {
   }
 }
 
-export async function postFormSubmit(
-  fields: BookingFields,
+export async function postFormSubmitPayload(
+  payload: Record<string, string>,
   options: SubmitBookingOptions = {},
 ): Promise<FormSubmitOutcome> {
   const fetchImpl = options.fetch ?? fetch;
@@ -323,10 +323,6 @@ export async function postFormSubmit(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const payload = {
-      ...buildFormSubmitPayload(fields),
-      _url: FORMSUBMIT_PAGE_URL,
-    };
     const response = await fetchImpl(FORMSUBMIT_ENDPOINT, {
       method: "POST",
       headers: {
@@ -335,7 +331,10 @@ export async function postFormSubmit(
         Referer: FORMSUBMIT_PAGE_URL,
         Origin: "https://www.myspa.care",
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        _url: payload._url ?? FORMSUBMIT_PAGE_URL,
+      }),
       signal: controller.signal,
     });
     const bodyText = await readResponseText(response);
@@ -346,6 +345,19 @@ export async function postFormSubmit(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function postFormSubmit(
+  fields: BookingFields,
+  options: SubmitBookingOptions = {},
+): Promise<FormSubmitOutcome> {
+  return postFormSubmitPayload(
+    {
+      ...buildFormSubmitPayload(fields),
+      _url: FORMSUBMIT_PAGE_URL,
+    },
+    options,
+  );
 }
 
 export async function relayBookingRequest(
