@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppointmentRouteImport } from './routes/appointment'
+import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ApiAvailabilityRouteImport } from './routes/api/availability'
+import { Route as ApiCalendarRouteImport } from './routes/api/calendar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +25,65 @@ const AppointmentRoute = AppointmentRouteImport.update({
   path: '/appointment',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAvailabilityRoute = ApiAvailabilityRouteImport.update({
   id: '/api/availability',
   path: '/api/availability',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCalendarRoute = ApiCalendarRouteImport.update({
+  id: '/api/calendar',
+  path: '/api/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/appointment': typeof AppointmentRoute
+  '/calendar': typeof CalendarRoute
   '/api/availability': typeof ApiAvailabilityRoute
+  '/api/calendar': typeof ApiCalendarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appointment': typeof AppointmentRoute
+  '/calendar': typeof CalendarRoute
   '/api/availability': typeof ApiAvailabilityRoute
+  '/api/calendar': typeof ApiCalendarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/appointment': typeof AppointmentRoute
+  '/calendar': typeof CalendarRoute
   '/api/availability': typeof ApiAvailabilityRoute
+  '/api/calendar': typeof ApiCalendarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/appointment' | '/api/availability'
+  fullPaths:
+    '/' | '/appointment' | '/calendar' | '/api/availability' | '/api/calendar'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/appointment' | '/api/availability'
-  id: '__root__' | '/' | '/appointment' | '/api/availability'
+  to: '/' | '/appointment' | '/calendar' | '/api/availability' | '/api/calendar'
+  id:
+    | '__root__'
+    | '/'
+    | '/appointment'
+    | '/calendar'
+    | '/api/availability'
+    | '/api/calendar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppointmentRoute: typeof AppointmentRoute
+  CalendarRoute: typeof CalendarRoute
   ApiAvailabilityRoute: typeof ApiAvailabilityRoute
+  ApiCalendarRoute: typeof ApiCalendarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +102,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppointmentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/availability': {
       id: '/api/availability'
       path: '/api/availability'
       fullPath: '/api/availability'
       preLoaderRoute: typeof ApiAvailabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/calendar': {
+      id: '/api/calendar'
+      path: '/api/calendar'
+      fullPath: '/api/calendar'
+      preLoaderRoute: typeof ApiCalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +129,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppointmentRoute: AppointmentRoute,
+  CalendarRoute: CalendarRoute,
   ApiAvailabilityRoute: ApiAvailabilityRoute,
+  ApiCalendarRoute: ApiCalendarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

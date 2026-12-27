@@ -22,12 +22,20 @@ type RawEvent = {
   uid: string;
   status: string;
   transp: string;
+  summary: string;
   start?: IcsDateValue;
   end?: IcsDateValue;
   durationMs?: number;
   rrule?: string;
   exdates: IcsDateValue[];
   recurrenceId?: IcsDateValue;
+};
+
+export type ScheduledOccurrence = {
+  start: Date;
+  end: Date;
+  summary: string;
+  allDay: boolean;
 };
 
 export function unfoldIcs(text: string) {
@@ -97,6 +105,11 @@ function parseProperty(line: string) {
   return { name, params: parseParams(left), value };
 }
 
+/** Unescape RFC 5545 TEXT values such as SUMMARY. */
+export function unescapeIcsText(value: string) {
+  return value.replace(/\\([\\;,nN])/g, (_, ch: string) => (ch === "n" || ch === "N" ? " " : ch));
+}
+
 function eventEnd(event: RawEvent) {
   if (!event.start) return undefined;
   const start = icsDateToUtc(event.start);
@@ -120,7 +133,7 @@ function parseEvents(icsText: string): RawEvent[] {
   for (const rawLine of lines) {
     const line = rawLine.trimEnd();
     if (line === "BEGIN:VEVENT") {
-      current = { uid: "", status: "", transp: "", exdates: [] };
+      current = { uid: "", status: "", transp: "", summary: "", exdates: [] };
       continue;
     }
     if (line === "END:VEVENT") {
@@ -132,9 +145,12 @@ function parseEvents(icsText: string): RawEvent[] {
     const property = parseProperty(line);
     if (!property) continue;
 
+    // Public schedule fields only. Never read DESCRIPTION, ATTENDEE, ORGANIZER,
+    // LOCATION, or other contact-bearing properties.
     if (property.name === "UID") current.uid = property.value;
     else if (property.name === "STATUS") current.status = property.value.toUpperCase();
     else if (property.name === "TRANSP") current.transp = property.value.toUpperCase();
+    else if (property.name === "SUMMARY") current.summary = unescapeIcsText(property.value);
     else if (property.name === "DTSTART") current.start = parseIcsDate(property.value, property.params);
     else if (property.name === "DTEND") current.end = parseIcsDate(property.value, property.params);
     else if (property.name === "DURATION") current.durationMs = parseDurationMs(property.value);
@@ -252,9 +268,7 @@ function expandEvent(event: RawEvent, windowStart: Date, windowEnd: Date): { sta
   return results;
 }
 
-export function busyIntervalsFromIcs(icsText: string, isoDate: string): BusyInterval[] {
-  const windowStart = startOfSalonDay(isoDate);
-  const windowEnd = startOfSalonDay(addDaysIso(isoDate, 1));
+function collectOccurrences(icsText: string, windowStart: Date, windowEnd: Date): ScheduledOccurrence[] {
   const events = parseEvents(icsText);
   const exceptions = events.filter((event) => event.recurrenceId);
   const exceptionKeys = new Set(
@@ -263,27 +277,54 @@ export function busyIntervalsFromIcs(icsText: string, isoDate: string): BusyInte
       .map((event) => `${event.uid}|${occurrenceKey(icsDateToUtc(event.recurrenceId!))}`),
   );
 
-  const intervals: { start: Date; end: Date }[] = [];
+  const occurrences: ScheduledOccurrence[] = [];
 
   for (const event of events) {
     if (event.status === "CANCELLED" || event.transp === "TRANSPARENT") continue;
     if (event.recurrenceId) {
       const start = event.start ? icsDateToUtc(event.start) : undefined;
       const end = eventEnd(event);
-      if (start && end && start < windowEnd && end > windowStart) intervals.push({ start, end });
+      if (start && end && start < windowEnd && end > windowStart) {
+        occurrences.push({
+          start,
+          end,
+          summary: event.summary,
+          allDay: Boolean(event.start?.allDay),
+        });
+      }
       continue;
     }
 
     for (const occurrence of expandEvent(event, windowStart, windowEnd)) {
       const key = `${event.uid}|${occurrenceKey(occurrence.start)}`;
       if (event.rrule && exceptionKeys.has(key)) continue;
-      intervals.push(occurrence);
+      occurrences.push({
+        start: occurrence.start,
+        end: occurrence.end,
+        summary: event.summary,
+        allDay: Boolean(event.start?.allDay),
+      });
     }
   }
 
-  return intervals
-    .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .map((interval) => ({ start: interval.start.toISOString(), end: interval.end.toISOString() }));
+  return occurrences.sort((a, b) => a.start.getTime() - b.start.getTime());
+}
+
+export function busyIntervalsFromIcs(icsText: string, isoDate: string): BusyInterval[] {
+  const windowStart = startOfSalonDay(isoDate);
+  const windowEnd = startOfSalonDay(addDaysIso(isoDate, 1));
+  return collectOccurrences(icsText, windowStart, windowEnd).map((interval) => ({
+    start: interval.start.toISOString(),
+    end: interval.end.toISOString(),
+  }));
+}
+
+export function scheduledOccurrencesFromIcs(
+  icsText: string,
+  windowStart: Date,
+  windowEnd: Date,
+): ScheduledOccurrence[] {
+  return collectOccurrences(icsText, windowStart, windowEnd);
 }
 
 function icsStamp(date: Date) {
