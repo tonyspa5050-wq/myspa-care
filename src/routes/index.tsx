@@ -293,12 +293,15 @@ function Home() {
             </div>
 
             <div className="hero-copy relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(36rem,48%)] md:flex-col md:justify-center md:bg-transparent md:px-8 md:pt-8 md:pb-8 lg:px-10">
-              <p className="text-xs font-medium tracking-[0.22em] text-[#f0c9a0] uppercase">
-                {SALON.city}
+              <p className="text-xs font-medium tracking-[0.18em] text-[#f0c9a0]">
+                Relax-Renew-Revitalize
               </p>
-              <h1 className="mt-2 max-w-xl font-display text-[2rem] leading-[1.05] font-medium tracking-tight text-[#fffaf6] md:mt-3 md:text-[2.65rem] lg:text-5xl">
+              <h1 className="mt-2 max-w-xl font-display text-[1.85rem] leading-[1.08] font-medium tracking-tight text-[#fffaf6] md:mt-3 md:text-[2.35rem] lg:text-[2.85rem]">
                 Welcome to CT Nails
                 <span className="block text-[#f0c9a0] italic">& Spa</span>
+                <span className="mt-1 block text-[1.15rem] leading-snug font-medium tracking-tight text-[#fffaf6] md:text-[1.35rem] lg:text-[1.55rem]">
+                  for Men and Women
+                </span>
               </h1>
               <Link
                 to="/calendar"
