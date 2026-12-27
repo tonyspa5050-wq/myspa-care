@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Clock3,
-  MapPin,
   Menu,
   Phone,
   Search,
@@ -261,6 +260,13 @@ function Home() {
                 Request a time
               </a>
               <Link
+                to="/calendar"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
+                onClick={() => setMenuOpen(false)}
+              >
+                Our Calendar Now
+              </Link>
+              <Link
                 to="/appointment"
                 className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
                 onClick={() => setMenuOpen(false)}
@@ -287,23 +293,24 @@ function Home() {
             </div>
 
             <div className="hero-copy relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(36rem,48%)] md:flex-col md:justify-center md:bg-transparent md:px-8 md:pt-8 md:pb-8 lg:px-10">
-              <p className="text-xs font-medium tracking-[0.22em] text-[#f0c9a0] uppercase">
-                {SALON.city}
+              <p className="text-xs font-medium tracking-[0.18em] text-[#f0c9a0]">
+                Relax-Renew-Revitalize
               </p>
-              <h1 className="mt-2 max-w-xl font-display text-[2rem] leading-[1.05] font-medium tracking-tight text-[#fffaf6] md:mt-3 md:text-[2.65rem] lg:text-5xl">
+              <h1 className="mt-2 max-w-xl font-display text-[1.85rem] leading-[1.08] font-medium tracking-tight text-[#fffaf6] md:mt-3 md:text-[2.35rem] lg:text-[2.85rem]">
                 Welcome to CT Nails
                 <span className="block text-[#f0c9a0] italic">& Spa</span>
+                <span className="mt-1 block text-[1.15rem] leading-snug font-medium tracking-tight text-[#fffaf6] md:text-[1.35rem] lg:text-[1.55rem]">
+                  for Men and Women
+                </span>
               </h1>
-              <p className="hero-copy-lead mt-3 max-w-md text-sm leading-relaxed text-[#f6ebe3] md:mt-4 md:text-base">
-                Downtown Barnesville, with nails, skincare, lashes, brows, and more. Shop by
-                category, add the services you want, and send one request.
-              </p>
+              <Link
+                to="/calendar"
+                className="hero-copy-calendar mt-3 inline-flex min-h-12 w-fit max-w-full items-center self-start rounded-full bg-[#fffaf6] px-5 text-sm font-medium text-ink shadow-sm md:mt-4"
+              >
+                Our Calendar Now
+              </Link>
 
               <div className="hero-copy-meta mt-4 grid max-w-md gap-2 text-sm text-[#f6ebe3]">
-                <a className="inline-flex items-start gap-2" href={SALON.maps}>
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
-                  <span>{SALON.address}</span>
-                </a>
                 <p className="inline-flex items-start gap-2">
                   <Clock3 className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
                   <span>
@@ -311,10 +318,6 @@ function Home() {
                     welcome.
                   </span>
                 </p>
-                <a className="inline-flex items-center gap-2" href={`tel:${SALON.phoneTel}`}>
-                  <Phone className="size-4 text-[#f0c9a0]" aria-hidden />
-                  {SALON.phoneDisplay}
-                </a>
               </div>
 
               <div className="hero-copy-actions mt-5 flex flex-wrap gap-2">
@@ -468,7 +471,10 @@ function Home() {
             <p className="mt-1">
               Call {SALON.phoneDisplay}. Thank you for choosing {SALON.name}.
             </p>
-            <p className="mt-3">
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+              <Link to="/calendar" className="text-wine underline-offset-4 hover:underline">
+                Our Calendar Now
+              </Link>
               <Link to="/appointment" className="text-wine underline-offset-4 hover:underline">
                 View your appointment
               </Link>

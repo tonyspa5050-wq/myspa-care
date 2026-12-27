@@ -98,11 +98,11 @@ export function HeroMedia() {
         aria-label="Downtown Barnesville hero with CT Nails and Spa skin check analysis and Two Phase Oil Mist"
       >
         <source
-          src="/barnesville-hero-desktop.mp4"
+          src="/barnesville-hero-desktop.mp4?v=20261227-logo"
           type="video/mp4"
           media="(min-width: 768px)"
         />
-        <source src="/barnesville-hero-mobile.mp4" type="video/mp4" />
+        <source src="/barnesville-hero-mobile.mp4?v=20261227-logo" type="video/mp4" />
       </video>
       <button
         type="button"
