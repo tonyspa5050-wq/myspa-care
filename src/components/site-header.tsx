@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, Phone, X } from "lucide-react";
+import { ShopRimanNote } from "@/components/riman-shop";
 import { PARTNER_BRAND, PARTNER_FOOTER_BLURB } from "@/data/partnership";
 import { CATEGORIES, PRODUCTS_CATEGORY, SALON } from "@/data/salon";
 
@@ -311,6 +312,7 @@ export function SiteFooter({ extraTopClass = "" }: { extraTopClass?: string }) {
           Become a Partner
         </Link>
       </p>
+      <ShopRimanNote className="mt-5" />
     </footer>
   );
 }
@@ -328,6 +330,7 @@ export function PartnerFooter({ extraTopClass = "" }: { extraTopClass?: string }
           Partnership Terms
         </Link>
       </p>
+      <ShopRimanNote className="mt-5" />
     </footer>
   );
 }

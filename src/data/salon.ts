@@ -60,7 +60,7 @@ export const SALON = {
     "May close at 5:30 PM if no late appointments are scheduled. Walk-ins welcome, first come, first served. Closed only on major national holidays such as Thanksgiving and Christmas.",
   priceNote:
     "Online prices are general estimates only and subject to change — final price may be lower or higher depending on nail, hair, and skin condition during an in-person consultation with our esthetician.",
-  rimanStore: "https://riman.com/myspa/en-us/bag-management/15956",
+  rimanStore: "https://riman.com/myspa/",
 } as const;
 
 export const CATEGORIES: Category[] = [

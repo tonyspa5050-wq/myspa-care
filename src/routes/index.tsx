@@ -4,6 +4,7 @@ import { Search, ShoppingBag, Sparkles } from "lucide-react";
 import { AppointmentActions } from "@/components/appointment-actions";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { HeroMedia } from "@/components/hero-media";
+import { RimanLink, ShopRimanNote } from "@/components/riman-shop";
 import { SiteFooter, SiteHeader, type ShopView } from "@/components/site-header";
 import {
   CATEGORIES,
@@ -282,6 +283,7 @@ function Home() {
                   Shop by category
                 </p>
                 <CategoryGrid onOpen={openView} />
+                <ShopRimanNote className="mt-5" />
               </div>
             )}
           </div>
@@ -436,6 +438,7 @@ function CategoryServices({
       <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Now browsing</p>
       <h2 className="mt-2 font-display text-4xl font-medium tracking-tight">{category.title}</h2>
       <p className="mt-2 max-w-2xl text-muted">{category.summary}</p>
+      {category.id === "skincare" ? <ShopRimanNote className="mt-4" /> : null}
 
       {category.highlight ? (
         <aside className="mt-6 rounded-[1.4rem] bg-wine-soft p-5 ring-1 ring-wine/10 sm:p-6">
@@ -570,14 +573,15 @@ function ProductsShop() {
       <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Shop</p>
       <h2 className="mt-2 font-display text-4xl font-medium tracking-tight">Products</h2>
       <p className="mt-2 max-w-2xl text-muted">
-        CT Nails & Spa is an authorized RIMAN skincare store. Browse the current collection online,
-        and check back as more products are added here.
+        CT Nails & Spa is an authorized <RimanLink /> skincare store. Browse the current collection
+        online, and check back as more products are added here.
       </p>
+      <ShopRimanNote className="mt-4" />
 
       <a
         href={SALON.rimanStore}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener sponsored"
         className="mt-6 flex items-start gap-4 rounded-[1.4rem] bg-ink px-5 py-5 text-paper"
       >
         <ShoppingBag className="mt-1 size-6 shrink-0" aria-hidden />
@@ -595,7 +599,7 @@ function ProductsShop() {
             <a
               href={product.href}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener sponsored"
               className="block h-full rounded-[1.3rem] border border-line bg-paper p-5"
             >
               {product.featured ? (
