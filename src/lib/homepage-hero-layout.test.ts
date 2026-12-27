@@ -9,6 +9,8 @@ const headerStart = homepage.indexOf("<header");
 const headerEnd = homepage.indexOf("</header>");
 const header = homepage.slice(headerStart, headerEnd);
 const hero = homepage.slice(heroStart, heroEnd);
+const actionsStart = hero.indexOf("hero-copy-actions");
+const actions = hero.slice(actionsStart);
 
 describe("homepage header and hero layout", () => {
   it("uses Relax-Renew-Revitalize as the top-left home link", () => {
@@ -41,12 +43,46 @@ describe("homepage header and hero layout", () => {
     assert.match(hero, /hero-headline w-fit max-w-full/);
   });
 
-  it("keeps Our Calendar Now, hours, actions, and Shop by Category", () => {
-    assert.match(hero, /Our Calendar Now/);
+  it("centers opening hours under for Men and Women", () => {
+    assert.match(
+      hero,
+      /for Men and Women[\s\S]*hero-headline-hours mt-1\.5 block text-center[\s\S]*\{SALON\.hours\}/,
+    );
+    assert.match(hero, /hero-headline-hours[\s\S]*text-\[0\.95rem\]/);
+    assert.ok(hero.indexOf("for Men and Women") < hero.indexOf("hero-headline-hours"));
+    assert.ok(hero.indexOf("hero-headline-hours") < hero.indexOf("Walk-ins"));
+  });
+
+  it("aligns header controls to the far right of a full-width bar", () => {
+    assert.match(header, /flex w-full items-center justify-between/);
+    assert.match(header, /ml-auto flex shrink-0 items-center gap-2/);
+    assert.doesNotMatch(header, /max-w-6xl/);
+    assert.match(header, /470-592-2011|SALON\.phoneDisplay/);
+    assert.match(header, /Request a time/);
+    assert.match(header, /Open menu/);
+  });
+
+  it("moves shop categories into a top navigation strip", () => {
+    assert.match(homepage, /function HeaderCategoryNav/);
+    assert.match(header, /<HeaderCategoryNav/);
+    assert.match(homepage, /aria-label="Shop by category"/);
+    assert.match(homepage, /category-nav-track[\s\S]*overflow-x-auto/);
+    assert.match(homepage, /CATEGORIES\.map/);
+    assert.match(homepage, /PRODUCTS_CATEGORY\.title/);
+    assert.doesNotMatch(hero, /Shop by category/);
+    assert.doesNotMatch(hero, /hero-copy-cats/);
+  });
+
+  it("keeps hours above one hero action row with Our Calendar Now", () => {
+    assert.match(hero, /\{SALON\.hours\}/);
     assert.match(hero, /Walk-ins/);
-    assert.match(hero, /Shop services/);
-    assert.match(hero, /Request a time/);
-    assert.match(hero, /Facebook/);
-    assert.match(hero, /Shop by category/);
+    assert.ok(hero.indexOf("hero-headline-hours") < hero.indexOf("hero-copy-actions"));
+    assert.ok(hero.indexOf("Walk-ins") < hero.indexOf("hero-copy-actions"));
+    assert.match(actions, /Our Calendar Now/);
+    assert.match(actions, /Shop services/);
+    assert.match(actions, /Request a time/);
+    assert.match(actions, /Facebook/);
+    assert.match(hero, /hero-copy-actions mt-4 flex flex-wrap items-center gap-2 md:flex-nowrap/);
+    assert.doesNotMatch(hero.slice(0, actionsStart), /Our Calendar Now/);
   });
 });
