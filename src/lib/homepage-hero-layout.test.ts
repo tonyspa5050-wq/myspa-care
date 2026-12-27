@@ -16,6 +16,12 @@ describe("homepage header and hero layout", () => {
     assert.doesNotMatch(header, /CT Nails/);
   });
 
+  it("renders the header brand in bold high-contrast type", () => {
+    assert.match(header, /header-brand[\s\S]*font-bold/);
+    assert.match(header, /text-white/);
+    assert.match(header, /text-lg/);
+  });
+
   it("keeps Relax-Renew-Revitalize out of the hero copy", () => {
     assert.doesNotMatch(hero, /Relax-Renew-Revitalize/);
   });

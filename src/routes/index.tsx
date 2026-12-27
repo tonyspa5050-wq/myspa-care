@@ -163,14 +163,18 @@ function Home() {
       <header
         className={`fixed inset-x-0 top-0 z-30 border-b backdrop-blur-md transition-colors ${
           scrolled
-            ? "border-line/80 bg-bg/90 text-ink"
-            : "border-white/10 bg-[#1c120e]/40 text-[#fffaf6]"
+            ? "border-line/80 bg-bg/95 text-ink"
+            : "border-white/15 bg-[#140c09]/78 text-white"
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link
             to="/"
-            className="min-w-0 font-display text-base leading-none tracking-tight sm:text-lg md:text-xl"
+            className={`header-brand min-w-0 shrink font-display text-lg leading-none font-bold tracking-tight sm:text-xl md:text-[1.4rem] ${
+              scrolled
+                ? "text-ink"
+                : "text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.7)]"
+            }`}
           >
             Relax-Renew-Revitalize
           </Link>
