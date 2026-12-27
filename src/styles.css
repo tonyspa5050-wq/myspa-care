@@ -14,9 +14,26 @@
   --radius-card: 1.25rem;
 }
 
+:root {
+  --site-header-h: 7.35rem;
+}
+
 .header-brand {
   font-weight: 700;
   -webkit-font-smoothing: antialiased;
+}
+
+.hero-headline-hours {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.category-nav-track {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-nav-track::-webkit-scrollbar {
+  display: none;
 }
 
 @layer base {
@@ -27,7 +44,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: calc(var(--site-header-h) + 0.5rem);
   }
 
   body {
@@ -82,7 +99,7 @@
 @media (max-width: 767px) {
   .hero-video-stage {
     aspect-ratio: auto;
-    height: calc(100svh - 4.75rem - 5.5rem);
+    height: calc(100svh - var(--site-header-h) - 5.5rem);
   }
 
   .hero-poster,
@@ -95,7 +112,7 @@
 
 @media (min-width: 768px) {
   .hero-frame {
-    height: min(56.25vw, calc(100svh - 4.75rem));
+    height: min(56.25vw, calc(100svh - var(--site-header-h)));
     min-height: 28rem;
   }
 
@@ -121,10 +138,7 @@
     font-size: 2.15rem;
   }
 
-  .hero-copy .hero-copy-calendar,
-  .hero-copy .hero-copy-meta,
-  .hero-copy .hero-copy-actions,
-  .hero-copy .hero-copy-cats {
+  .hero-copy .hero-copy-actions {
     margin-top: 0.7rem;
   }
 }

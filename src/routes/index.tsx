@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Clock3,
   Menu,
   Phone,
   Search,
@@ -161,13 +160,13 @@ function Home() {
   return (
     <div className="min-h-dvh text-ink">
       <header
-        className={`fixed inset-x-0 top-0 z-30 border-b backdrop-blur-md transition-colors ${
+        className={`site-header fixed inset-x-0 top-0 z-30 border-b backdrop-blur-md transition-colors ${
           scrolled
             ? "border-line/80 bg-bg/95 text-ink"
             : "border-white/15 bg-[#140c09]/78 text-white"
         }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex w-full items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <Link
             to="/"
             className={`header-brand min-w-0 shrink font-display text-lg leading-none font-bold tracking-tight sm:text-xl md:text-[1.4rem] ${
@@ -178,7 +177,7 @@ function Home() {
           >
             Relax-Renew-Revitalize
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <a
               href={`tel:${SALON.phoneTel}`}
               className={`hidden min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium sm:inline-flex ${
@@ -210,6 +209,7 @@ function Home() {
             </button>
           </div>
         </div>
+        <HeaderCategoryNav view={view} scrolled={scrolled} onOpen={openView} />
       </header>
 
       {menuOpen ? (
@@ -291,14 +291,14 @@ function Home() {
       ) : null}
 
       <main id="top">
-        <section className="bg-[#1a110e] pt-[4.75rem]">
+        <section className="bg-[#1a110e] pt-[var(--site-header-h)]">
           <div className="hero-frame relative">
             <div className="hero-video-stage relative w-full md:absolute md:inset-0">
               <HeroMedia />
               <div className="hero-scrim pointer-events-none absolute inset-0 hidden md:block" />
             </div>
 
-            <div className="hero-copy relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(42rem,58%)] md:flex-col md:justify-center md:bg-transparent md:px-8 md:pt-8 md:pb-8 lg:w-[min(46rem,62%)] lg:px-10">
+            <div className="hero-copy relative z-10 bg-[#1a110e] px-4 pt-6 pb-28 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[min(40rem,54%)] md:flex-col md:justify-start md:bg-transparent md:px-8 md:pt-10 md:pb-8 lg:px-10">
               <h1 className="hero-headline w-fit max-w-full font-display text-[1.85rem] leading-[1.08] font-medium tracking-tight text-[#fffaf6] md:text-[2.05rem] lg:text-[2.85rem]">
                 <span className="hero-headline-title block md:whitespace-nowrap">
                   Welcome to CT Nails{" "}
@@ -307,75 +307,38 @@ function Home() {
                 <span className="hero-headline-sub mt-1 block text-center text-[1.15rem] leading-snug font-medium tracking-tight text-[#fffaf6] md:text-[1.35rem] lg:text-[1.55rem]">
                   for Men and Women
                 </span>
+                <span className="hero-headline-hours mt-1.5 block text-center text-[0.95rem] leading-snug font-medium tracking-[0.04em] text-[#f6ebe3] md:text-[1.05rem] lg:text-[1.15rem]">
+                  {SALON.hours} · Walk-ins Welcome
+                </span>
               </h1>
-              <Link
-                to="/calendar"
-                className="hero-copy-calendar mt-3 inline-flex min-h-12 w-fit max-w-full items-center self-start rounded-full bg-[#fffaf6] px-5 text-sm font-medium text-ink shadow-sm md:mt-4"
-              >
-                Our Calendar Now
-              </Link>
 
-              <div className="hero-copy-meta mt-4 grid max-w-md gap-2 text-sm text-[#f6ebe3]">
-                <p className="inline-flex items-start gap-2">
-                  <Clock3 className="mt-0.5 size-4 shrink-0 text-[#f0c9a0]" aria-hidden />
-                  <span>
-                    <span className="font-medium text-[#fffaf6]">{SALON.hours}.</span> Walk-ins
-                    welcome.
-                  </span>
-                </p>
-              </div>
-
-              <div className="hero-copy-actions mt-5 flex flex-wrap gap-2">
+              <div className="hero-copy-actions mt-4 flex flex-wrap items-center gap-2 md:flex-nowrap">
+                <Link
+                  to="/calendar"
+                  className="hero-copy-calendar inline-flex min-h-12 items-center rounded-full bg-[#fffaf6] px-4 text-sm font-medium text-ink shadow-sm sm:px-5"
+                >
+                  Our Calendar Now
+                </Link>
                 <a
                   href="#shop"
-                  className="inline-flex min-h-12 items-center rounded-full bg-wine px-5 text-sm font-medium text-on-wine"
+                  className="inline-flex min-h-12 items-center rounded-full bg-wine px-4 text-sm font-medium text-on-wine sm:px-5"
                   onClick={() => openView("home")}
                 >
                   Shop services
                 </a>
                 <a
                   href="#book"
-                  className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-5 text-sm font-medium text-[#fffaf6] backdrop-blur-sm"
+                  className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-4 text-sm font-medium text-[#fffaf6] backdrop-blur-sm sm:px-5"
                 >
                   Request a time
                 </a>
                 <a
                   href={SALON.facebook}
-                  className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-5 text-sm text-[#fffaf6] backdrop-blur-sm"
+                  className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-4 text-sm text-[#fffaf6] backdrop-blur-sm sm:px-5"
                 >
                   Facebook
                 </a>
               </div>
-
-              {view === "home" && !searching ? (
-                <div className="hero-copy-cats mt-6">
-                  <p className="text-xs font-medium tracking-[0.18em] text-[#f0c9a0] uppercase">
-                    Shop by category
-                  </p>
-                  <div
-                    className="mt-3 flex max-w-full flex-wrap gap-2"
-                    aria-label="Browse categories"
-                  >
-                    {CATEGORIES.map((category) => (
-                      <button
-                        key={category.id}
-                        type="button"
-                        onClick={() => openView(category.id)}
-                        className="rounded-full border border-white/30 bg-[#fffaf6]/92 px-3 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm md:px-3.5 md:py-2.5"
-                      >
-                        {category.title}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => openView(PRODUCTS_CATEGORY.id)}
-                      className="rounded-full border border-white/30 bg-[#fffaf6]/92 px-3 py-2 text-sm font-medium text-ink shadow-sm backdrop-blur-sm md:px-3.5 md:py-2.5"
-                    >
-                      Products
-                    </button>
-                  </div>
-                </div>
-              ) : null}
             </div>
           </div>
         </section>
@@ -387,7 +350,7 @@ function Home() {
           </div>
         </section>
 
-        <section id="shop" className="scroll-mt-24 border-t border-line/80 bg-paper/50">
+        <section id="shop" className="scroll-mt-[calc(var(--site-header-h)+0.5rem)] border-t border-line/80 bg-paper/50">
           <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
             {view === "home" && !searching ? (
               <div className="hidden lg:block">
@@ -508,6 +471,53 @@ function Home() {
   );
 }
 
+function HeaderCategoryNav({
+  view,
+  scrolled,
+  onOpen,
+}: {
+  view: ShopView;
+  scrolled: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const chips = [
+    ...CATEGORIES.map((category) => ({ id: category.id, label: category.title })),
+    { id: PRODUCTS_CATEGORY.id, label: PRODUCTS_CATEGORY.title },
+  ];
+
+  return (
+    <nav
+      className={`category-nav border-t ${
+        scrolled ? "border-line/70" : "border-white/10"
+      }`}
+      aria-label="Shop by category"
+    >
+      <div className="category-nav-track flex w-full items-center gap-1.5 overflow-x-auto px-4 py-2 sm:gap-2 sm:px-6 lg:px-8">
+        {chips.map((chip) => {
+          const active = view === chip.id;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => onOpen(chip.id)}
+              aria-pressed={active}
+              className={`category-nav-link shrink-0 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-sm ${
+                active
+                  ? "bg-wine text-on-wine"
+                  : scrolled
+                    ? "border border-line bg-paper text-ink hover:border-wine/40"
+                    : "border border-white/25 bg-white/10 text-[#fffaf6] hover:bg-white/20"
+              }`}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 function CategoryGrid({
   onOpen,
   compact = false,
@@ -560,7 +570,7 @@ function CategorySwitcher({
 
   return (
     <nav
-      className="sticky top-[4.25rem] z-10 -mx-4 mt-2 flex gap-2 overflow-x-auto bg-paper/95 px-4 py-2 backdrop-blur-md"
+      className="sticky top-[var(--site-header-h)] z-10 -mx-4 mt-2 flex gap-2 overflow-x-auto bg-paper/95 px-4 py-2 backdrop-blur-md"
       aria-label="Service categories"
     >
       {chips.map((chip) => {
@@ -895,7 +905,7 @@ function BookingPanel({
 
   if (status === "success" && savedAppointment) {
     return (
-      <section id="book" className="scroll-mt-24 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
+      <section id="book" className="scroll-mt-[calc(var(--site-header-h)+0.5rem)] rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
         <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Your visit</p>
         <h2 className="mt-2 font-display text-3xl font-medium">Request sent</h2>
         <div className="mt-5 rounded-xl bg-bg p-5 text-sm leading-relaxed">
@@ -937,7 +947,7 @@ function BookingPanel({
   }
 
   return (
-    <section id="book" className="scroll-mt-24 rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
+    <section id="book" className="scroll-mt-[calc(var(--site-header-h)+0.5rem)] rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-7">
       <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Your visit</p>
       <h2 className="mt-2 font-display text-3xl font-medium">Request a time</h2>
       <p className="mt-2 text-sm text-muted">
