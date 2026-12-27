@@ -31,19 +31,24 @@ const partnerRequest = readFileSync(new URL("./partner-request.ts", import.meta.
 const footer = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
 
 const heroStart = homepage.indexOf('<main id="top">');
-const heroEnd = homepage.indexOf('<section className="border-b border-line/80 bg-bg">');
+const heroEnd = homepage.indexOf('<section className="border-b border-line/80 bg-paper">');
 const hero = homepage.slice(heroStart, heroEnd);
 
 describe("partner sign-up page", () => {
-  it("keeps Become a Partner out of the homepage hero", () => {
+  it("keeps the partner button out of the homepage hero actions", () => {
+    assert.doesNotMatch(hero, /Become Partner/);
     assert.doesNotMatch(hero, /Become a Partner/);
     assert.doesNotMatch(hero, /\/partners/);
     assert.doesNotMatch(hero, /mySpa\.care/);
   });
 
-  it("links the partner page from the site menu and footer", () => {
+  it("shows a Become Partner button on the homepage, header, and mobile menu", () => {
     assert.match(header, /to="\/partners"/);
-    assert.match(header, /Become a Partner/);
+    assert.match(header, /Become Partner/);
+    assert.match(header, /hidden min-h-11[\s\S]*Become Partner/);
+    assert.match(homepage, /to="\/partners"/);
+    assert.match(homepage, /Become Partner/);
+    assert.ok(homepage.indexOf("Become Partner") > homepage.indexOf("hero-copy-actions"));
     assert.match(homepage, /<SiteFooter/);
     assert.match(partnersPage, /<SiteHeader variant="page"/);
     assert.match(partnersPage, /<PartnerFooter/);

@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 const homepage = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
 const headerSource = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
 const heroStart = homepage.indexOf('<main id="top">');
-const heroEnd = homepage.indexOf('<section className="border-b border-line/80 bg-bg">');
+const heroEnd = homepage.indexOf('<section className="border-b border-line/80 bg-paper">');
 const headerStart = headerSource.indexOf("<header");
 const headerEnd = headerSource.indexOf("</header>");
 const header = headerSource.slice(headerStart, headerEnd);

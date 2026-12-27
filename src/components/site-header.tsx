@@ -78,6 +78,14 @@ export function SiteHeader({
               <Phone className={`size-4 ${overlay ? "text-[#f0c9a0]" : "text-wine"}`} aria-hidden />
               {SALON.phoneDisplay}
             </a>
+            <Link
+              to="/partners"
+              className={`hidden min-h-11 items-center rounded-full border px-4 text-sm font-medium sm:inline-flex ${
+                overlay ? "border-white/25 bg-white/10 text-[#fffaf6]" : "border-line bg-paper text-ink"
+              }`}
+            >
+              Become Partner
+            </Link>
             <a
               href={variant === "home" ? "#book" : "/#book"}
               className="hidden min-h-11 items-center rounded-full bg-wine px-4 text-sm font-medium text-on-wine sm:inline-flex"
@@ -206,10 +214,10 @@ export function SiteHeader({
               </Link>
               <Link
                 to="/partners"
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-wine px-4 text-sm font-medium text-on-wine"
                 onClick={() => setMenuOpen(false)}
               >
-                Become a Partner
+                Become Partner
               </Link>
               <a
                 href={`tel:${SALON.phoneTel}`}

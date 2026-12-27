@@ -208,6 +208,27 @@ function Home() {
           </div>
         </section>
 
+        <section className="border-b border-line/80 bg-paper">
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Salon owners</p>
+              <h2 className="mt-1 font-display text-2xl font-medium tracking-tight sm:text-3xl">
+                Own a nail or beauty salon?
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+                Join the mySpa.care partner network for local referrals, booking tools, and hiring
+                connections.
+              </p>
+            </div>
+            <Link
+              to="/partners"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-wine px-6 text-sm font-medium text-on-wine"
+            >
+              Become Partner
+            </Link>
+          </div>
+        </section>
+
         <section className="border-b border-line/80 bg-bg">
           <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
             <p className="text-sm leading-relaxed text-muted">{SALON.hoursNote}</p>
