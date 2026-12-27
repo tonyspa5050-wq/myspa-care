@@ -16,6 +16,8 @@ const header = readFileSync(new URL("../components/site-header.tsx", import.meta
 const terms = readFileSync(new URL("../components/partnership-terms.tsx", import.meta.url), "utf8");
 const partnerApi = readFileSync(new URL("../routes/api/partner.ts", import.meta.url), "utf8");
 const partnership = readFileSync(new URL("../data/partnership.ts", import.meta.url), "utf8");
+const partnerRequest = readFileSync(new URL("./partner-request.ts", import.meta.url), "utf8");
+const footer = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
 
 const heroStart = homepage.indexOf('<main id="top">');
 const heroEnd = homepage.indexOf('<section className="border-b border-line/80 bg-bg">');
@@ -56,8 +58,20 @@ describe("partner sign-up page", () => {
     assert.match(partnersPage, /PARTNER_CHECKBOX_WORKMANSHIP/);
     assert.match(partnersPage, /PARTNER_SUCCESS_MESSAGE/);
     assert.equal(PARTNER_CHECKBOX_INFO.includes("I confirm the information I provided is correct"), true);
-    assert.doesNotMatch(partnersPage, /CT Nails & Spa Partnership/);
-    assert.doesNotMatch(termsPage, /CT Nails & Spa Partnership/);
+    assert.doesNotMatch(partnersPage, /CT Nails/);
+    assert.doesNotMatch(termsPage, /CT Nails/);
+    assert.doesNotMatch(terms, /CT Nails/);
+    assert.doesNotMatch(partnership, /CT Nails/);
+    assert.doesNotMatch(partnerRequest, /CT Nails/);
+    assert.equal(
+      PARTNERSHIP_TERMS_POINTS.every((point) => !/CT Nails/.test(point)),
+      true,
+    );
+  });
+
+  it("leaves the global footer on the CT Nails & Spa salon name", () => {
+    assert.match(footer, /\{SALON\.name\}/);
+    assert.match(footer, /Thank you for choosing \{SALON\.name\}/);
   });
 
   it("states the TBA fee, no charge at signup, and the workmanship disclaimer", () => {

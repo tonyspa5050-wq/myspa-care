@@ -112,7 +112,8 @@ describe("buildPartnerFormSubmitPayload", () => {
     assert.match(payload["Partnership Fee"], /TBA/);
     assert.match(payload["Partnership Fee"], /does not charge/);
     assert.equal(payload._replyto, "alex@example.com");
-    assert.doesNotMatch(payload._subject, /CT Nails/);
+    assert.doesNotMatch(JSON.stringify(payload), /CT Nails/);
+    assert.match(payload._autoresponse, /mySpa\.care partner program/);
   });
 });
 
