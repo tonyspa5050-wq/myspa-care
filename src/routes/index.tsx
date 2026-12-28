@@ -7,6 +7,8 @@ import { HeroMedia } from "@/components/hero-media";
 import { RimanLink, ShopRimanNote } from "@/components/riman-shop";
 import { SiteFooter, SiteHeader, type ShopView } from "@/components/site-header";
 import {
+  BOOKING_DEPOSIT_INSTRUCTIONS,
+  BOOKING_DEPOSIT_SHORT,
   CATEGORIES,
   POLICY_POINTS,
   PRODUCTS,
@@ -234,6 +236,7 @@ function Home() {
           <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
             <p className="text-sm leading-relaxed text-muted">{SALON.hoursNote}</p>
             <p className="mt-3 text-sm leading-relaxed text-muted">{SALON.priceNote}</p>
+            <p className="mt-3 text-sm font-medium text-ink">{BOOKING_DEPOSIT_SHORT}</p>
           </div>
         </section>
 
@@ -249,6 +252,7 @@ function Home() {
                   Services stay grouped until you choose. Switch categories anytime and keep every
                   selection in one booking request.
                 </p>
+                <p className="mt-2 text-sm font-medium text-ink">{BOOKING_DEPOSIT_SHORT}</p>
               </div>
             ) : null}
 
@@ -762,6 +766,7 @@ function BookingPanel({
           <p className="mt-2 text-muted">
             This does not charge a card. If you need the salon sooner, call {SALON.phoneDisplay}.
           </p>
+          <p className="mt-3 font-medium text-ink">{BOOKING_DEPOSIT_INSTRUCTIONS}</p>
         </div>
         <div className="mt-5">
           <AppointmentActions appointment={savedAppointment} />
@@ -798,8 +803,8 @@ function BookingPanel({
       <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Your visit</p>
       <h2 className="mt-2 font-display text-3xl font-medium">Request a time</h2>
       <p className="mt-2 text-sm text-muted">
-        This does not charge a card. Read the policy, accept it, then send your request. Regular
-        facials are 25%. Specialized treatments are 50%.
+        This does not charge a card. Read the policy, accept it, then send your request.{" "}
+        {BOOKING_DEPOSIT_SHORT}
       </p>
       {selected.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2">

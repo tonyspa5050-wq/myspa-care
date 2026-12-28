@@ -141,7 +141,11 @@ describe("buildPartnerFormSubmitPayload", () => {
       /Founding Partner rate: \$12\/month per location, or \$120\/year per location \(two months free\)/,
     );
     assert.match(payload["Partnership Fee"], /3 locations = \$36\/month or \$360\/year/);
-    assert.match(payload["Partnership Fee"], /does not charge you/);
+    assert.match(payload["Partnership Fee"], /does not charge a card/);
+    assert.match(payload["Partnership Fee"], /paid in full by Zelle to tonyspa5050@gmail.com/);
+    assert.match(payload["Partnership Fee"], /No partial payments/);
+    assert.match(payload._autoresponse, /paid in full by Zelle to tonyspa5050@gmail.com/);
+    assert.match(payload._autoresponse, /before the partnership is activated/);
     assert.match(payload["Partnership Terms"], /\$12\/month or \$120\/year PER LOCATION/);
     assert.doesNotMatch(JSON.stringify(payload), /TBA|to be announced/i);
     assert.match(payload._autoresponse, /Founding Partner rate: \$12\/month per location/);

@@ -29,7 +29,7 @@ export const PARTNER_CHECKBOX_INFO =
   "I confirm the information I provided is correct and I am responsible for it.";
 
 export const PARTNER_CHECKBOX_TERMS =
-  "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year PER LOCATION for marketing and networking. I will not be charged until mySpa.care contacts me to set up payment.";
+  "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year PER LOCATION for marketing and networking. Full payment of the chosen plan must be paid in full by Zelle before the partnership is activated. No partial payments.";
 
 export const PARTNER_CHECKBOX_WORKMANSHIP =
   "I understand mySpa.care does not guarantee my workmanship. My business is fully responsible for the quality of our work, our services, and our professional conduct with every client referred to us.";
@@ -78,7 +78,10 @@ export const PARTNERSHIP_FEE_PER_LOCATION =
   "The fee applies to each business location. Owners with more than one location pay the Founding Partner rate for each location.";
 
 export const PARTNERSHIP_NO_CHARGE =
-  "Signing up on this form does not charge you. mySpa.care will contact you to set up payment before any charge.";
+  "Signing up on this form does not charge a card.";
+
+export const PARTNERSHIP_ZELLE_PAYMENT =
+  "Full payment of the chosen plan ($12/month per location for the month, or $120/year per location for the year) must be paid in full by Zelle to tonyspa5050@gmail.com, with the business name in the memo, before the partnership is activated. No partial payments.";
 
 export const PARTNERSHIP_FOUNDING_RATE_LOCK =
   "Founding Partners keep this rate as long as their membership stays active, even if prices go up later for new partners.";
@@ -90,6 +93,7 @@ export const PARTNERSHIP_TERMS_POINTS = [
   PARTNERSHIP_FEE_PER_LOCATION,
   PARTNERSHIP_FOUNDING_RATE_LOCK,
   PARTNERSHIP_NO_CHARGE,
+  PARTNERSHIP_ZELLE_PAYMENT,
   "You are responsible for the information you submit. Please make sure your business name, owner name, contact details, and other answers are correct.",
   "mySpa.care does not guarantee a partner's workmanship. Each partner business must warrant the quality of its own work and its work ethics.",
   "Your business is fully responsible for the quality of your work, your services, and your professional conduct with every client referred to you.",

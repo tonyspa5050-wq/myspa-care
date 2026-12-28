@@ -186,49 +186,49 @@ export const CATEGORIES: Category[] = [
       {
         id: "signature-facials",
         title: "Signature Facials",
-        depositNote: "Regular skincare. A 25% deposit holds the visit.",
+        depositNote: "A $10 Zelle deposit holds any appointment.",
         items: [
           {
             id: "signature-derma-express",
             name: "Derma Plane Express",
             detail: "30 min",
             price: "$65",
-            deposit: "25% deposit · $16",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "signature-glow",
             name: "Signature Glow",
             detail: "60 min",
             price: "$90",
-            deposit: "25% deposit · $23",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "signature-calm",
             name: "Calm & Restore",
             detail: "Sensitive skin, 60 min",
             price: "$110",
-            deposit: "25% deposit · $28",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "signature-blemish",
             name: "Blemish Control",
             detail: "60 min",
             price: "$130",
-            deposit: "25% deposit · $33",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "signature-age-rewind",
             name: "Age Rewind & Renew",
             detail: "60 min",
             price: "$135",
-            deposit: "25% deposit · $34",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "signature-derma-deluxe",
             name: "Derma Plane Deluxe",
             detail: "60 min",
             price: "$145",
-            deposit: "25% deposit · $36",
+            deposit: "$10 Zelle deposit",
           },
         ],
       },
@@ -236,49 +236,49 @@ export const CATEGORIES: Category[] = [
         id: "advanced-facials",
         title: "Advanced Facials",
         depositNote:
-          "Specialized care. A 50% deposit holds the time. These visits need more preparation and a reserved block.",
+          "A $10 Zelle deposit holds any appointment. These visits need more preparation and a reserved block.",
         items: [
           {
             id: "advanced-hydra-fusion",
             name: "Hydra Fusion",
             detail: "60 min",
             price: "$160",
-            deposit: "50% deposit · $80",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "advanced-oxygen",
             name: "Oxygen Facial",
             detail: "60 min",
             price: "$175",
-            deposit: "50% deposit · $88",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "advanced-hydra-luxe",
             name: "Hydra Fusion Luxe",
             detail: "90 min",
             price: "$225",
-            deposit: "50% deposit · $113",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "advanced-collagen",
             name: "Collagen Boost Therapy",
             detail: "60 min",
             price: "$250",
-            deposit: "50% deposit · $125",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "advanced-salmon",
             name: "Salmon DNA Therapy",
             detail: "75 min",
             price: "$400",
-            deposit: "50% deposit · $200",
+            deposit: "$10 Zelle deposit",
           },
           {
             id: "advanced-plasma",
             name: "Youth Plasma Therapy",
             detail: "60 min",
             price: "$500",
-            deposit: "50% deposit · $250",
+            deposit: "$10 Zelle deposit",
           },
         ],
       },
@@ -294,7 +294,7 @@ export const CATEGORIES: Category[] = [
         id: "laser-services",
         title: "Laser Hair Removal",
         blurb:
-          "Ask us about current laser pricing. Bundle 2 areas and save 15%. Refer a friend: $25 off for both of you. A 50% deposit holds a treatment time. The consultation is free.",
+          "Ask us about current laser pricing. Bundle 2 areas and save 15%. Refer a friend: $25 off for both of you. A $10 Zelle deposit holds any appointment. The consultation is free.",
         items: [
           {
             id: "laser-consult",
@@ -342,7 +342,7 @@ export const CATEGORIES: Category[] = [
             detail:
               "Microblading, or combination hairstrokes with shading. Includes mapping and repositioning the arches to fit your face. The first session is meant to last, so a return touch-up is not expected. Only if the brows change later: $120 & up at 4–6 weeks, or $150 after one year, depending on condition.",
             price: "$450–$800",
-            deposit: "50% deposit",
+            deposit: "$10 Zelle deposit",
           },
         ],
       },
@@ -410,11 +410,15 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+export const BOOKING_DEPOSIT_SHORT = "A $10 Zelle deposit holds any appointment.";
+
+export const BOOKING_DEPOSIT_INSTRUCTIONS =
+  "To hold your appointment, please send a $10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo. Your $10 deposit will be taken off your bill on the day of your service.";
+
 export const POLICY_POINTS = [
-  "This request does not charge your card. A deposit is taken only after you agree to this policy.",
-  "Regular skincare (Signature Facials) needs a 25% deposit to hold the visit. The dollar amount is listed on each service.",
-  "Specialized treatments that need more preparation and a reserved block of time — Advanced Facials, laser hair removal, and eyebrow permanent makeup — need a 50% deposit. The dollar amount is listed on each service.",
-  "Nails, waxing, lashes, and the kids menu do not need a deposit.",
+  "This request does not charge your card. A $10 Zelle deposit holds any appointment.",
+  "To hold your appointment, please send a $10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo. Your $10 deposit will be taken off your bill on the day of your service.",
+  "The same $10 Zelle deposit holds every service, including nails, facials, laser, waxing, lashes, brows, and the kids menu.",
   "A deposit stands for the time we hold and may lose if we cannot refill it. It is not a punishment, and we do not add a fee on top.",
   "Cancel or move your visit at least 24 hours ahead: we refund the deposit, or move it to a new time if you prefer.",
   "Cancel with less than 24 hours, or miss the visit: we may keep the deposit, and only up to the value of the time we held and could not rebook. If no deposit was paid, we do not create a new charge.",

@@ -1,4 +1,8 @@
-import { SALON, type SelectedService } from "../data/salon.ts";
+import {
+  BOOKING_DEPOSIT_INSTRUCTIONS,
+  SALON,
+  type SelectedService,
+} from "../data/salon.ts";
 import { publicAppointmentUrl, type SavedAppointment } from "./appointments.ts";
 import { formatDisplayDate, formatDisplayTime, isIsoDate, isSlotTime } from "./salon-time.ts";
 
@@ -122,6 +126,7 @@ export function buildAutoresponse(fields: BookingFields) {
     `Time: ${bookingTimeLabel(fields)} Eastern`,
     `View your appointment: ${appointmentLinkFor(fields) || "https://myspa.care/appointment"}`,
     `The salon will reach out to confirm. Call ${SALON.phoneDisplay} if you need help.`,
+    BOOKING_DEPOSIT_INSTRUCTIONS,
   ].join("\n");
 }
 
@@ -145,6 +150,7 @@ export function buildFormSubmitPayload(fields: BookingFields) {
     "Appointment Link": appointmentLink || "—",
     Note: fields.note.trim() || "—",
     "Spa Policy Agreed": "Yes",
+    "Deposit Reminder": BOOKING_DEPOSIT_INSTRUCTIONS,
     "Request Summary": buildRequestSummary({ ...fields, agreed: true }),
   };
 

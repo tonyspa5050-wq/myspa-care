@@ -42,7 +42,7 @@ const base: BookingFields = {
       id: "signature-facials-glow",
       name: "Signature Glow",
       price: "$90",
-      deposit: "25% deposit · $23",
+      deposit: "$10 Zelle deposit",
     },
   ],
   appointment,
@@ -107,6 +107,14 @@ describe("buildFormSubmitPayload", () => {
     assert.match(payload["Appointment Link"], /time=10%3A00/);
     assert.match(payload._autoresponse, /10:00 AM/);
     assert.match(payload._autoresponse, /myspa\.care\/appointment/);
+    assert.match(
+      payload._autoresponse,
+      /To hold your appointment, please send a \$10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo/,
+    );
+    assert.equal(
+      payload["Deposit Reminder"],
+      "To hold your appointment, please send a $10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo. Your $10 deposit will be taken off your bill on the day of your service.",
+    );
     assert.equal(payload["Spa Policy Agreed"], "Yes");
     assert.match(payload["Request Summary"], /Email: maya@example.com/);
   });
