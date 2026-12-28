@@ -242,7 +242,7 @@ describe("submitPartnerRequest", () => {
       },
     });
     assert.equal(calls[0], "/api/partner");
-    assert.match(calls[1] ?? "", /formsubmit\.co/);
+    assert.equal(calls[1], FORMSUBMIT_ENDPOINT);
     assert.equal(result.outcome, "sent");
   });
 

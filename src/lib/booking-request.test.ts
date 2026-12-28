@@ -118,15 +118,14 @@ describe("buildFormSubmitPayload", () => {
     assert.match(payload._autoresponse, /https:\/\/www\.myspa\.care\/pay/);
     assert.match(
       payload._autoresponse,
-      /To hold your appointment, please send a \$10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo/,
+      /No deposit is required for nail services or services \$100 and under/,
     );
+    assert.match(payload._autoresponse, /high-priced service over \$100/);
     assert.equal(payload._cc, "maya@example.com");
     assert.equal(payload["Customer Confirmation"], payload._autoresponse);
     assert.equal(payload["Salon Phone"], "470-592-2011");
-    assert.equal(
-      payload["Deposit Reminder"],
-      "To hold your appointment, please send a $10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo. Your $10 deposit will be taken off your bill on the day of your service.",
-    );
+    assert.match(payload["Deposit Reminder"], /No deposit is required for nail services/);
+    assert.match(payload["Deposit Reminder"], /taken off the bill on the day of service/);
     assert.equal(payload["Spa Policy Agreed"], "Yes");
     assert.equal(payload["Terms & Consent Accepted"], "Yes");
     assert.match(payload["Request Summary"], /Terms & Consent Accepted: Yes/);
@@ -175,6 +174,14 @@ function hangingFetch(_input: RequestInfo | URL, init?: RequestInit) {
 }
 
 describe("interpretFormSubmitResponse", () => {
+  it("accepts a confirmed sendm8 delivery and rejects a form still waiting for owner confirmation", () => {
+    assert.equal(interpretFormSubmitResponse(200, '{"ok":true,"id":"abc"}'), "sent");
+    assert.equal(
+      interpretFormSubmitResponse(200, '{"ok":true,"pending":"confirmation"}'),
+      "rejected",
+    );
+  });
+
   it("accepts FormSubmit AJAX success as the string true", () => {
     assert.equal(
       interpretFormSubmitResponse(
