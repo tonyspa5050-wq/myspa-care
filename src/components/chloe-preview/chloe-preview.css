@@ -1,0 +1,58 @@
+.chloe-preview {
+  --chloe-bg: #f6efe6;
+  --chloe-paper: #fffaf4;
+  --chloe-ink: #2b1d18;
+  --chloe-muted: #7a655b;
+  --chloe-line: #e6d3c2;
+  --chloe-rose: #a24b5c;
+  --chloe-rose-deep: #7d3144;
+  --chloe-gold: #b08958;
+  --chloe-gold-soft: #f3e4cf;
+  --chloe-blush: #f4e4e0;
+  --chloe-on-rose: #fffaf4;
+  min-height: 100dvh;
+  color: var(--chloe-ink);
+  background:
+    radial-gradient(900px 420px at 0% -10%, rgba(176, 137, 88, 0.18), transparent 55%),
+    radial-gradient(800px 380px at 100% 0%, rgba(162, 75, 92, 0.12), transparent 50%),
+    var(--chloe-bg);
+  font-family: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
+}
+
+.chloe-preview a,
+.chloe-preview button {
+  cursor: pointer;
+}
+
+.chloe-preview-banner {
+  background: #2b1d18;
+  color: #f8efe6;
+}
+
+.chloe-day-strip {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chloe-day-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.chloe-slot-open {
+  border: 1px solid rgba(162, 75, 92, 0.28);
+  background: var(--chloe-paper);
+  color: var(--chloe-ink);
+}
+
+.chloe-slot-open:hover,
+.chloe-slot-open:focus-visible {
+  border-color: var(--chloe-rose);
+  background: var(--chloe-blush);
+}
+
+.chloe-slot-booked,
+.chloe-slot-passed {
+  border: 1px solid var(--chloe-line);
+  background: #efe6dc;
+  color: #8a756b;
+}
