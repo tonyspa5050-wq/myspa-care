@@ -7,6 +7,7 @@ import {
   PARTNERSHIP_NO_GUARANTEE_TITLE,
   PARTNERSHIP_TERMS_POINTS,
   PARTNERSHIP_TOOLS_SENTENCE,
+  PARTNERSHIP_ZELLE_PAYMENT,
 } from "@/data/partnership";
 
 export function PartnershipFeeNote() {
@@ -39,9 +40,10 @@ export function PartnershipTerms({
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         Please read these terms before you apply. {PARTNERSHIP_FEE_LABEL} Signing up on this form
-        does not charge you.
+        does not charge a card.
       </p>
       <PartnershipFeeNote />
+      <p className="mt-3 text-sm leading-relaxed font-medium text-ink">{PARTNERSHIP_ZELLE_PAYMENT}</p>
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed">
         {PARTNERSHIP_TERMS_POINTS.map((point) => (
           <li key={point}>{point}</li>

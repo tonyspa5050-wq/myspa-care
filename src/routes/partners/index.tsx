@@ -15,6 +15,7 @@ import {
   PARTNER_SUCCESS_MESSAGE,
   PARTNERSHIP_FEE_LABEL,
   PARTNERSHIP_NO_CHARGE,
+  PARTNERSHIP_ZELLE_PAYMENT,
   type BusinessType,
   type HireIntent,
   type HireRoleId,
@@ -152,6 +153,7 @@ function PartnersPage() {
           licensed beauty and wellness professionals. {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
         </p>
         <PartnershipFeeNote />
+        <p className="mt-3 text-sm leading-relaxed font-medium text-ink">{PARTNERSHIP_ZELLE_PAYMENT}</p>
 
         <PartnerBenefits />
 
@@ -165,6 +167,7 @@ function PartnersPage() {
             <p className="mt-3 text-sm leading-relaxed text-muted">
               {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
             </p>
+            <p className="mt-3 text-sm leading-relaxed font-medium text-ink">{PARTNERSHIP_ZELLE_PAYMENT}</p>
             <PartnershipFeeNote />
           </section>
         ) : (

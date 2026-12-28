@@ -64,7 +64,7 @@ describe("partner sign-up page", () => {
     assert.match(partnership, /mySpa\.care/);
     assert.equal(
       PARTNER_CHECKBOX_TERMS,
-      "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year PER LOCATION for marketing and networking. I will not be charged until mySpa.care contacts me to set up payment.",
+      "I accept the mySpa.care Partnership Terms & Policy, including the Founding Partner fee of $12/month or $120/year PER LOCATION for marketing and networking. Full payment of the chosen plan must be paid in full by Zelle before the partnership is activated. No partial payments.",
     );
     assert.equal(
       PARTNER_CHECKBOX_WORKMANSHIP.startsWith("I understand mySpa.care does not guarantee my workmanship"),
@@ -119,7 +119,7 @@ describe("partner sign-up page", () => {
     );
     assert.equal(
       PARTNERSHIP_NO_CHARGE,
-      "Signing up on this form does not charge you. mySpa.care will contact you to set up payment before any charge.",
+      "Signing up on this form does not charge a card.",
     );
     assert.equal(
       PARTNERSHIP_FOUNDING_RATE_LOCK,
@@ -147,7 +147,10 @@ describe("partner sign-up page", () => {
     assert.doesNotMatch(terms, /TBA|to be announced/i);
     assert.doesNotMatch(partnerRequest, /TBA|to be announced/i);
     assert.match(partnersPage, /PARTNERSHIP_FEE_LABEL/);
-    assert.match(partnership, /does not charge you/);
+    assert.match(partnership, /does not charge a card/);
+    assert.match(partnership, /paid in full by Zelle to tonyspa5050@gmail.com/);
+    assert.match(partnership, /No partial payments/);
+    assert.match(partnersPage, /PARTNERSHIP_ZELLE_PAYMENT/);
     assert.equal(
       PARTNERSHIP_TERMS_POINTS.some((point) => /does not guarantee a partner's workmanship/.test(point)),
       true,

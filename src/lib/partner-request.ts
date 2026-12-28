@@ -11,6 +11,7 @@ import {
   PARTNERSHIP_FEE_LABEL,
   PARTNERSHIP_FEE_NOTE,
   PARTNERSHIP_NO_CHARGE,
+  PARTNERSHIP_ZELLE_PAYMENT,
   type BusinessType,
   type HireIntent,
   type HireRoleId,
@@ -218,7 +219,7 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
     "Workmanship Statement": PARTNER_CHECKBOX_WORKMANSHIP,
     "No Guarantee Acknowledgment": fields.acceptNoGuarantee ? "Yes" : "No",
     "No Guarantee Statement": PARTNER_CHECKBOX_NO_GUARANTEE,
-    "Partnership Fee": `${PARTNERSHIP_FEE_LABEL} ${PARTNERSHIP_FEE_NOTE} ${PARTNERSHIP_NO_CHARGE}`,
+    "Partnership Fee": `${PARTNERSHIP_FEE_LABEL} ${PARTNERSHIP_FEE_NOTE} ${PARTNERSHIP_NO_CHARGE} ${PARTNERSHIP_ZELLE_PAYMENT}`,
   };
 
   if (email) {
@@ -230,6 +231,7 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
       PARTNERSHIP_FEE_LABEL,
       PARTNERSHIP_FEE_NOTE,
       PARTNERSHIP_NO_CHARGE,
+      PARTNERSHIP_ZELLE_PAYMENT,
     ].join("\n");
   }
 
