@@ -20,6 +20,8 @@ import { Route as ApiCalendarRouteImport } from './routes/api/calendar'
 import { Route as ApiPartnerRouteImport } from './routes/api/partner'
 import { Route as PartnersIndexRouteImport } from './routes/partners/index'
 import { Route as PartnersTermsRouteImport } from './routes/partners/terms'
+import { Route as PreviewChloeNailsSpaIndexRouteImport } from './routes/preview/chloe-nails-spa/index'
+import { Route as PreviewChloeNailsSpaBookRouteImport } from './routes/preview/chloe-nails-spa/book'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +78,18 @@ const PartnersTermsRoute = PartnersTermsRouteImport.update({
   path: '/partners/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PreviewChloeNailsSpaIndexRoute =
+  PreviewChloeNailsSpaIndexRouteImport.update({
+    id: '/preview/chloe-nails-spa/',
+    path: '/preview/chloe-nails-spa/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PreviewChloeNailsSpaBookRoute =
+  PreviewChloeNailsSpaBookRouteImport.update({
+    id: '/preview/chloe-nails-spa/book',
+    path: '/preview/chloe-nails-spa/book',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +103,8 @@ export interface FileRoutesByFullPath {
   '/api/partner': typeof ApiPartnerRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners/': typeof PartnersIndexRoute
+  '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
+  '/preview/chloe-nails-spa/': typeof PreviewChloeNailsSpaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +118,8 @@ export interface FileRoutesByTo {
   '/api/partner': typeof ApiPartnerRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners': typeof PartnersIndexRoute
+  '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
+  '/preview/chloe-nails-spa': typeof PreviewChloeNailsSpaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +134,8 @@ export interface FileRoutesById {
   '/api/partner': typeof ApiPartnerRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners/': typeof PartnersIndexRoute
+  '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
+  '/preview/chloe-nails-spa/': typeof PreviewChloeNailsSpaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +151,8 @@ export interface FileRouteTypes {
     | '/api/partner'
     | '/partners/terms'
     | '/partners/'
+    | '/preview/chloe-nails-spa/book'
+    | '/preview/chloe-nails-spa/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +166,8 @@ export interface FileRouteTypes {
     | '/api/partner'
     | '/partners/terms'
     | '/partners'
+    | '/preview/chloe-nails-spa/book'
+    | '/preview/chloe-nails-spa'
   id:
     | '__root__'
     | '/'
@@ -157,6 +181,8 @@ export interface FileRouteTypes {
     | '/api/partner'
     | '/partners/terms'
     | '/partners/'
+    | '/preview/chloe-nails-spa/book'
+    | '/preview/chloe-nails-spa/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +197,8 @@ export interface RootRouteChildren {
   ApiPartnerRoute: typeof ApiPartnerRoute
   PartnersTermsRoute: typeof PartnersTermsRoute
   PartnersIndexRoute: typeof PartnersIndexRoute
+  PreviewChloeNailsSpaBookRoute: typeof PreviewChloeNailsSpaBookRoute
+  PreviewChloeNailsSpaIndexRoute: typeof PreviewChloeNailsSpaIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +280,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PartnersTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/preview/chloe-nails-spa/': {
+      id: '/preview/chloe-nails-spa/'
+      path: '/preview/chloe-nails-spa'
+      fullPath: '/preview/chloe-nails-spa/'
+      preLoaderRoute: typeof PreviewChloeNailsSpaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview/chloe-nails-spa/book': {
+      id: '/preview/chloe-nails-spa/book'
+      path: '/preview/chloe-nails-spa/book'
+      fullPath: '/preview/chloe-nails-spa/book'
+      preLoaderRoute: typeof PreviewChloeNailsSpaBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -267,6 +309,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPartnerRoute: ApiPartnerRoute,
   PartnersTermsRoute: PartnersTermsRoute,
   PartnersIndexRoute: PartnersIndexRoute,
+  PreviewChloeNailsSpaBookRoute: PreviewChloeNailsSpaBookRoute,
+  PreviewChloeNailsSpaIndexRoute: PreviewChloeNailsSpaIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
