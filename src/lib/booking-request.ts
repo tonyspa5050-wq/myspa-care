@@ -6,7 +6,7 @@ import {
 import { publicAppointmentUrl, type SavedAppointment } from "./appointments.ts";
 import { formatDisplayDate, formatDisplayTime, isIsoDate, isSlotTime } from "./salon-time.ts";
 
-export const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/ajax/tonyspa5050@gmail.com";
+export const FORMSUBMIT_ENDPOINT = "https://sendm8.com/f/tonyspa5050@gmail.com";
 export const BOOKING_API_PATH = "/api/booking";
 export const BOOKING_SUBMIT_TIMEOUT_MS = 30_000;
 export const BOOKING_STILL_SENDING_MS = 4_000;
@@ -241,7 +241,11 @@ export function parseFormSubmitBody(text: string): {
 }
 
 export function interpretFormSubmitResponse(status: number, bodyText: string): FormSubmitOutcome {
-  const data = parseFormSubmitBody(bodyText);
+  const data = parseFormSubmitBody(bodyText) as
+    | { success?: boolean | string; message?: string; ok?: boolean; pending?: string }
+    | null;
+  if (data?.ok === true && !data.pending) return "sent";
+  if (data?.ok === false || data?.pending) return "rejected";
   if (data?.success === true || data?.success === "true") return "sent";
   if (data?.success === false || data?.success === "false") return "rejected";
 
@@ -378,6 +382,7 @@ export async function postFormSubmitPayload(
       },
       body: JSON.stringify({
         ...payload,
+        _gotcha: payload._honey ?? "",
         _url: payload._url ?? FORMSUBMIT_PAGE_URL,
       }),
       signal: controller.signal,

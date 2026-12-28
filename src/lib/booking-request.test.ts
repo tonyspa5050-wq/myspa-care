@@ -175,6 +175,14 @@ function hangingFetch(_input: RequestInfo | URL, init?: RequestInit) {
 }
 
 describe("interpretFormSubmitResponse", () => {
+  it("accepts a confirmed sendm8 delivery and rejects a form still waiting for owner confirmation", () => {
+    assert.equal(interpretFormSubmitResponse(200, '{"ok":true,"id":"abc"}'), "sent");
+    assert.equal(
+      interpretFormSubmitResponse(200, '{"ok":true,"pending":"confirmation"}'),
+      "rejected",
+    );
+  });
+
   it("accepts FormSubmit AJAX success as the string true", () => {
     assert.equal(
       interpretFormSubmitResponse(
