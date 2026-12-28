@@ -410,6 +410,12 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+export const LASER_HAIR_NOTICE =
+  "Laser hair reduction gradually reduces unwanted hair growth. It usually takes multiple sessions, depending on how much hair you have, how thick it is, your hormones, and your hair growth cycles. Results vary from person to person, and no treatment outcome is guaranteed 100%. One visit does not remove hair instantly or permanently.";
+
+export const BOOKING_CONSENT_TEXT =
+  "I accept CT Nails & Spa's Terms & Conditions and consent that individual results vary, no service or treatment outcome is guaranteed 100%, and laser hair reduction requires multiple sessions depending on hair amount, hormones, and individual growth cycles.";
+
 export const BOOKING_DEPOSIT_SHORT = "A $10 Zelle deposit holds any appointment.";
 
 export const BOOKING_DEPOSIT_INSTRUCTIONS =
