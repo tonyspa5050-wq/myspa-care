@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, MessageCircle, Network, UserPlus, CalendarCheck } from "lucide-react";
 import { PartnershipFeeNote, PartnershipTerms } from "@/components/partnership-terms";
 import { PartnerFooter, SiteHeader } from "@/components/site-header";
+import { ZellePayQr } from "@/components/zelle-pay-qr";
 import {
   BUSINESS_TYPES,
   HIRE_ROLES,
@@ -154,6 +155,7 @@ function PartnersPage() {
         </p>
         <PartnershipFeeNote />
         <p className="mt-3 text-sm leading-relaxed font-medium text-ink">{PARTNERSHIP_ZELLE_PAYMENT}</p>
+        <ZellePayQr />
 
         <PartnerBenefits />
 
@@ -168,6 +170,7 @@ function PartnersPage() {
               {PARTNERSHIP_FEE_LABEL} {PARTNERSHIP_NO_CHARGE}
             </p>
             <p className="mt-3 text-sm leading-relaxed font-medium text-ink">{PARTNERSHIP_ZELLE_PAYMENT}</p>
+            <ZellePayQr />
             <PartnershipFeeNote />
           </section>
         ) : (

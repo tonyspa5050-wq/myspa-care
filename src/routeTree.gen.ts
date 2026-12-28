@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppointmentRouteImport } from './routes/appointment'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as PayRouteImport } from './routes/pay'
+import { Route as PayPrintRouteImport } from './routes/pay-print'
 import { Route as ApiAvailabilityRouteImport } from './routes/api/availability'
 import { Route as ApiBookingRouteImport } from './routes/api/booking'
 import { Route as ApiCalendarRouteImport } from './routes/api/calendar'
@@ -32,6 +34,16 @@ const AppointmentRoute = AppointmentRouteImport.update({
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PayRoute = PayRouteImport.update({
+  id: '/pay',
+  path: '/pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PayPrintRoute = PayPrintRouteImport.update({
+  id: '/pay-print',
+  path: '/pay-print',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAvailabilityRoute = ApiAvailabilityRouteImport.update({
@@ -69,6 +81,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/appointment': typeof AppointmentRoute
   '/calendar': typeof CalendarRoute
+  '/pay': typeof PayRoute
+  '/pay-print': typeof PayPrintRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
@@ -80,6 +94,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appointment': typeof AppointmentRoute
   '/calendar': typeof CalendarRoute
+  '/pay': typeof PayRoute
+  '/pay-print': typeof PayPrintRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
@@ -92,6 +108,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/appointment': typeof AppointmentRoute
   '/calendar': typeof CalendarRoute
+  '/pay': typeof PayRoute
+  '/pay-print': typeof PayPrintRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
@@ -105,6 +123,8 @@ export interface FileRouteTypes {
     | '/'
     | '/appointment'
     | '/calendar'
+    | '/pay'
+    | '/pay-print'
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
@@ -116,6 +136,8 @@ export interface FileRouteTypes {
     | '/'
     | '/appointment'
     | '/calendar'
+    | '/pay'
+    | '/pay-print'
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
@@ -127,6 +149,8 @@ export interface FileRouteTypes {
     | '/'
     | '/appointment'
     | '/calendar'
+    | '/pay'
+    | '/pay-print'
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
@@ -139,6 +163,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppointmentRoute: typeof AppointmentRoute
   CalendarRoute: typeof CalendarRoute
+  PayRoute: typeof PayRoute
+  PayPrintRoute: typeof PayPrintRoute
   ApiAvailabilityRoute: typeof ApiAvailabilityRoute
   ApiBookingRoute: typeof ApiBookingRoute
   ApiCalendarRoute: typeof ApiCalendarRoute
@@ -168,6 +194,20 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pay': {
+      id: '/pay'
+      path: '/pay'
+      fullPath: '/pay'
+      preLoaderRoute: typeof PayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pay-print': {
+      id: '/pay-print'
+      path: '/pay-print'
+      fullPath: '/pay-print'
+      preLoaderRoute: typeof PayPrintRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/availability': {
@@ -219,6 +259,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppointmentRoute: AppointmentRoute,
   CalendarRoute: CalendarRoute,
+  PayRoute: PayRoute,
+  PayPrintRoute: PayPrintRoute,
   ApiAvailabilityRoute: ApiAvailabilityRoute,
   ApiBookingRoute: ApiBookingRoute,
   ApiCalendarRoute: ApiCalendarRoute,

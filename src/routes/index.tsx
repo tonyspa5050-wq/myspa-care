@@ -6,6 +6,7 @@ import { DateTimePicker } from "@/components/date-time-picker";
 import { HeroMedia } from "@/components/hero-media";
 import { RimanLink, ShopRimanNote } from "@/components/riman-shop";
 import { SiteFooter, SiteHeader, type ShopView } from "@/components/site-header";
+import { ZellePayQr } from "@/components/zelle-pay-qr";
 import {
   BOOKING_DEPOSIT_INSTRUCTIONS,
   BOOKING_DEPOSIT_SHORT,
@@ -767,6 +768,7 @@ function BookingPanel({
             This does not charge a card. If you need the salon sooner, call {SALON.phoneDisplay}.
           </p>
           <p className="mt-3 font-medium text-ink">{BOOKING_DEPOSIT_INSTRUCTIONS}</p>
+          <ZellePayQr />
         </div>
         <div className="mt-5">
           <AppointmentActions appointment={savedAppointment} />
@@ -806,6 +808,7 @@ function BookingPanel({
         This does not charge a card. Read the policy, accept it, then send your request.{" "}
         {BOOKING_DEPOSIT_SHORT}
       </p>
+      <ZellePayQr />
       {selected.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2">
           {selected.map((item) => (
