@@ -24,5 +24,6 @@ describe("laser notice and booking consent", () => {
     assert.match(BOOKING_CONSENT_TEXT, /laser hair reduction requires multiple sessions/);
     assert.match(homepage, /BOOKING_CONSENT_TEXT/);
     assert.match(homepage, /booking-consent-error/);
+    assert.match(homepage, /Please check both boxes before sending/);
   });
 });

@@ -229,29 +229,33 @@ describe("submitPartnerRequest", () => {
     assert.equal(result.outcome, "sent");
   });
 
-  it("treats a timeout as sent so a late FormSubmit email is not shown as a failure", async () => {
+  it("falls back to FormSubmit when the partner relay does not confirm delivery", async () => {
+    const calls: string[] = [];
     const result = await submitPartnerRequest(base, {
-      timeoutMs: 20,
       isOnline: () => true,
-      fetch: hangingFetch,
+      fetch: async (input) => {
+        calls.push(String(input));
+        if (String(input) === "/api/partner") {
+          return jsonResponse({ ok: false, rejected: true }, 502);
+        }
+        return jsonResponse({ success: "true" });
+      },
     });
-    assert.equal(result.outcome, "ambiguous");
+    assert.equal(calls[0], "/api/partner");
+    assert.match(calls[1] ?? "", /formsubmit\.co/);
+    assert.equal(result.outcome, "sent");
   });
 
-  it("treats an opaque API response as sent", async () => {
-    const result = await submitPartnerRequest(base, {
-      isOnline: () => true,
-      fetch: async () => jsonResponse("<html>ok</html>", 200, "text/html"),
-    });
-    assert.equal(result.outcome, "ambiguous");
-  });
-
-  it("treats a rejected relay reply as sent while the device is online", async () => {
-    const result = await submitPartnerRequest(base, {
-      isOnline: () => true,
-      fetch: async () => jsonResponse({ ok: false, rejected: true }, 502),
-    });
-    assert.equal(result.outcome, "ambiguous");
+  it("does not report success when the partner email is not confirmed", async () => {
+    await assert.rejects(
+      () =>
+        submitPartnerRequest(base, {
+          timeoutMs: 20,
+          isOnline: () => true,
+          fetch: hangingFetch,
+        }),
+      /Could not send the partner application/,
+    );
   });
 
   it("throws only when the device is offline", async () => {
