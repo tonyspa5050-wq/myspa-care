@@ -131,9 +131,10 @@ function PartnersPage() {
       }
       if (
         error instanceof Error &&
-        error.message === "Please complete the partner form before sending."
+        (error.message === "Please complete the partner form before sending." ||
+          error.message === "Could not send the partner application.")
       ) {
-        setStatus("idle");
+        setStatus(error.message === "Could not send the partner application." ? "error" : "idle");
         return;
       }
       setFields(EMPTY_FIELDS);

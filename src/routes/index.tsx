@@ -768,7 +768,8 @@ function BookingPanel({
         error instanceof BookingNetworkError ||
         (error instanceof Error &&
           (error.message === "Could not send the request." ||
-            error.message === "Please complete the booking form before sending."))
+            error.message === "Please complete the booking form before sending." ||
+            error.message === "Please refresh this page, check both boxes, and send again."))
       ) {
         setStatus("error");
         return;
@@ -980,7 +981,9 @@ function BookingPanel({
           </label>
         </div>
 
-        <div className="mt-5 rounded-xl bg-bg p-4 text-sm leading-relaxed">
+        <p className="mt-5 text-sm font-medium text-ink">Please check both boxes before sending.</p>
+
+        <div className="mt-3 rounded-xl bg-bg p-4 text-sm leading-relaxed">
           <h3 className="font-display text-xl font-medium">Spa Policy</h3>
           <p className="mt-2 text-muted">
             Our Spa policy may require a deposit to protect a reserved time from no-shows and

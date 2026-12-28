@@ -392,11 +392,9 @@ export async function submitPartnerRequest(
       rejected?: boolean;
     } | null;
 
-    if (data?.rejected === true || data?.ok === false) {
-      return { outcome: "ambiguous" };
+    if (data?.ok === true && data.outcome === "sent") {
+      return { outcome: "sent" };
     }
-
-    return { outcome: data?.outcome === "sent" ? "sent" : "ambiguous" };
   } catch (error) {
     if (error instanceof PartnerNetworkError) throw error;
     if (!isOnline()) throw new PartnerNetworkError();
@@ -406,10 +404,18 @@ export async function submitPartnerRequest(
     ) {
       throw error;
     }
-    return { outcome: "ambiguous" };
   } finally {
     clearTimeout(timer);
   }
+
+  try {
+    const outcome = await postPartnerFormSubmit(fields, { ...options, fetch: fetchImpl });
+    if (outcome === "sent") return { outcome: "sent" };
+  } catch {
+    if (!isOnline()) throw new PartnerNetworkError();
+  }
+
+  throw new Error("Could not send the partner application.");
 }
 
 export { interpretFormSubmitResponse };

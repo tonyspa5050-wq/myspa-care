@@ -37,14 +37,17 @@ export const Route = createFileRoute("/api/partner")({
 
         try {
           const result = await relayPartnerRequest(fields);
-          return Response.json({ ok: true, outcome: result.outcome });
+          if (result.outcome !== "sent") {
+            return Response.json({ ok: false, outcome: result.outcome }, { status: 502 });
+          }
+          return Response.json({ ok: true, outcome: "sent" });
         } catch (error) {
           const rejected =
             error instanceof Error && error.message === "FormSubmit rejected the partner request.";
           if (rejected) {
             return Response.json({ ok: false, rejected: true }, { status: 502 });
           }
-          return Response.json({ ok: true, outcome: "ambiguous" });
+          return Response.json({ ok: false, outcome: "ambiguous" }, { status: 502 });
         }
       },
     },

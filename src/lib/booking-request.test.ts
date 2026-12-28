@@ -113,10 +113,16 @@ describe("buildFormSubmitPayload", () => {
     assert.match(payload["Appointment Link"], /time=10%3A00/);
     assert.match(payload._autoresponse, /10:00 AM/);
     assert.match(payload._autoresponse, /myspa\.care\/appointment/);
+    assert.match(payload._autoresponse, /775 Veterans Pkwy/);
+    assert.match(payload._autoresponse, /470-592-2011/);
+    assert.match(payload._autoresponse, /https:\/\/www\.myspa\.care\/pay/);
     assert.match(
       payload._autoresponse,
       /To hold your appointment, please send a \$10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo/,
     );
+    assert.equal(payload._cc, "maya@example.com");
+    assert.equal(payload["Customer Confirmation"], payload._autoresponse);
+    assert.equal(payload["Salon Phone"], "470-592-2011");
     assert.equal(
       payload["Deposit Reminder"],
       "To hold your appointment, please send a $10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo. Your $10 deposit will be taken off your bill on the day of your service.",
@@ -179,9 +185,10 @@ describe("interpretFormSubmitResponse", () => {
     );
   });
 
-  it("treats HTML or unreadable bodies as ambiguous instead of failed", () => {
-    assert.equal(interpretFormSubmitResponse(200, "<html>Just a moment...</html>"), "ambiguous");
+  it("treats unreadable bodies as ambiguous and a challenge page as failed", () => {
+    assert.equal(interpretFormSubmitResponse(200, "<html>Thanks</html>"), "ambiguous");
     assert.equal(interpretFormSubmitResponse(200, ""), "ambiguous");
+    assert.equal(interpretFormSubmitResponse(200, "<html>Just a moment...</html>"), "rejected");
   });
 
   it("marks an explicit FormSubmit rejection", () => {
@@ -190,6 +197,13 @@ describe("interpretFormSubmitResponse", () => {
         200,
         '{"success":"false","message":"This form needs Activation."}',
       ),
+      "rejected",
+    );
+  });
+
+  it("treats a Cloudflare challenge as a failed send", () => {
+    assert.equal(
+      interpretFormSubmitResponse(403, "<html><title>Just a moment...</title></html>"),
       "rejected",
     );
   });
@@ -279,21 +293,32 @@ describe("submitBookingRequest", () => {
     assert.equal(result.outcome, "sent");
   });
 
-  it("treats a timeout as sent so a late FormSubmit email is not shown as a failure", async () => {
+  it("falls back to FormSubmit in the browser when the salon relay does not confirm delivery", async () => {
+    const calls: string[] = [];
     const result = await submitBookingRequest(base, {
-      timeoutMs: 20,
       isOnline: () => true,
-      fetch: hangingFetch,
+      fetch: async (input) => {
+        calls.push(String(input));
+        if (String(input) === BOOKING_API_PATH) {
+          return jsonResponse({ ok: false, outcome: "ambiguous" }, 502);
+        }
+        return jsonResponse({ success: "true", message: "The form was submitted successfully." });
+      },
     });
-    assert.equal(result.outcome, "ambiguous");
+    assert.deepEqual(calls, [BOOKING_API_PATH, FORMSUBMIT_ENDPOINT]);
+    assert.equal(result.outcome, "sent");
   });
 
-  it("treats an opaque API response as sent", async () => {
-    const result = await submitBookingRequest(base, {
-      isOnline: () => true,
-      fetch: async () => jsonResponse("<html>ok</html>", 200, "text/html"),
-    });
-    assert.equal(result.outcome, "ambiguous");
+  it("does not report success when neither the relay nor FormSubmit confirms delivery", async () => {
+    await assert.rejects(
+      () =>
+        submitBookingRequest(base, {
+          timeoutMs: 20,
+          isOnline: () => true,
+          fetch: hangingFetch,
+        }),
+      /Could not send the request/,
+    );
   });
 
   it("throws only when the device is offline", async () => {

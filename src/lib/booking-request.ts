@@ -136,11 +136,16 @@ export function buildRequestSummary(fields: BookingFields) {
 export function buildAutoresponse(fields: BookingFields) {
   return [
     `Thank you for requesting a time at ${SALON.name}.`,
+    `Service: ${selectedServicesLabel(fields.selected)}`,
     `Date: ${bookingDateLabel(fields)}`,
     `Time: ${bookingTimeLabel(fields)} Eastern`,
     `View your appointment: ${appointmentLinkFor(fields) || "https://myspa.care/appointment"}`,
-    `The salon will reach out to confirm. Call ${SALON.phoneDisplay} if you need help.`,
+    `${SALON.name}`,
+    SALON.address,
+    `Call ${SALON.phoneDisplay} if you need help.`,
     BOOKING_DEPOSIT_INSTRUCTIONS,
+    "Pay page: https://www.myspa.care/pay",
+    "The salon will reach out to confirm.",
   ].join("\n");
 }
 
@@ -165,13 +170,20 @@ export function buildFormSubmitPayload(fields: BookingFields) {
     Note: fields.note.trim() || "—",
     "Spa Policy Agreed": "Yes",
     "Terms & Consent Accepted": "Yes",
+    "Salon Address": SALON.address,
+    "Salon Phone": SALON.phoneDisplay,
     "Deposit Reminder": BOOKING_DEPOSIT_INSTRUCTIONS,
+    "Pay Page": "https://www.myspa.care/pay",
     "Request Summary": buildRequestSummary({ ...fields, agreed: true, consent: true }),
   };
 
   if (email) {
     payload._replyto = email;
     payload.email = email;
+    // FormSubmit does not send _autoresponse for AJAX posts or when captcha is off.
+    // _cc works with AJAX and sends the customer the same appointment record.
+    payload._cc = email;
+    payload["Customer Confirmation"] = buildAutoresponse(fields);
     payload._autoresponse = buildAutoresponse(fields);
   }
 
@@ -240,6 +252,15 @@ export function interpretFormSubmitResponse(status: number, bodyText: string): F
     lowered.includes('"success": "true"')
   ) {
     return "sent";
+  }
+
+  if (
+    status === 403 ||
+    lowered.includes("just a moment") ||
+    lowered.includes("cf-mitigated") ||
+    lowered.includes("challenge-platform")
+  ) {
+    return "rejected";
   }
 
   if (status >= 400 && data?.message) return "rejected";
@@ -362,7 +383,11 @@ export async function postFormSubmitPayload(
       signal: controller.signal,
     });
     const bodyText = await readResponseText(response);
-    return interpretFormSubmitResponse(response.status, bodyText);
+    const outcome = interpretFormSubmitResponse(response.status, bodyText);
+    if (outcome !== "sent") {
+      console.error("FormSubmit did not confirm the booking email", response.status, outcome);
+    }
+    return outcome;
   } catch (error) {
     if (isAbortError(error)) return "ambiguous";
     throw error;
@@ -438,7 +463,7 @@ export async function submitBookingRequest(
     const bodyText = await readResponseText(response);
 
     if (response.status === 400) {
-      throw new Error("Please complete the booking form before sending.");
+      throw new Error("Please refresh this page, check both boxes, and send again.");
     }
 
     const data = parseFormSubmitBody(bodyText) as {
@@ -446,25 +471,29 @@ export async function submitBookingRequest(
       outcome?: string;
       rejected?: boolean;
     } | null;
-    if (data?.rejected === true || data?.ok === false) {
-      throw new Error("Could not send the request.");
+    if (data?.ok === true && data.outcome === "sent") {
+      return { outcome: "sent" };
     }
-
-    return { outcome: data?.outcome === "sent" ? "sent" : "ambiguous" };
   } catch (error) {
     if (error instanceof BookingNetworkError) throw error;
     if (!isOnline()) throw new BookingNetworkError();
     if (
       error instanceof Error &&
-      error.message === "Please complete the booking form before sending."
+      error.message === "Please refresh this page, check both boxes, and send again."
     ) {
       throw error;
     }
-    if (error instanceof Error && error.message === "Could not send the request.") {
-      throw error;
-    }
-    return { outcome: "ambiguous" };
   } finally {
     clearTimeout(timer);
   }
+
+  try {
+    const outcome = await postFormSubmit(fields, { ...options, fetch: fetchImpl });
+    if (outcome === "sent") return { outcome: "sent" };
+  } catch (error) {
+    if (!isOnline()) throw new BookingNetworkError();
+    if (error instanceof BookingNetworkError) throw error;
+  }
+
+  throw new Error("Could not send the request.");
 }

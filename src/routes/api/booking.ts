@@ -34,14 +34,17 @@ export const Route = createFileRoute("/api/booking")({
 
         try {
           const result = await relayBookingRequest(fields);
-          return Response.json({ ok: true, outcome: result.outcome });
+          if (result.outcome !== "sent") {
+            return Response.json({ ok: false, outcome: result.outcome }, { status: 502 });
+          }
+          return Response.json({ ok: true, outcome: "sent" });
         } catch (error) {
           const rejected =
             error instanceof Error && error.message === "FormSubmit rejected the booking request.";
           if (rejected) {
             return Response.json({ ok: false, rejected: true }, { status: 502 });
           }
-          return Response.json({ ok: true, outcome: "ambiguous" });
+          return Response.json({ ok: false, outcome: "ambiguous" }, { status: 502 });
         }
       },
     },
