@@ -186,21 +186,20 @@ export const CATEGORIES: Category[] = [
       {
         id: "signature-facials",
         title: "Signature Facials",
-        depositNote: "A $10 Zelle deposit holds any appointment.",
+        depositNote:
+          "No deposit is required for services $100 and under. A $10 Zelle deposit is required only for services over $100.",
         items: [
           {
             id: "signature-derma-express",
             name: "Derma Plane Express",
             detail: "30 min",
             price: "$65",
-            deposit: "$10 Zelle deposit",
           },
           {
             id: "signature-glow",
             name: "Signature Glow",
             detail: "60 min",
             price: "$90",
-            deposit: "$10 Zelle deposit",
           },
           {
             id: "signature-calm",
@@ -236,7 +235,7 @@ export const CATEGORIES: Category[] = [
         id: "advanced-facials",
         title: "Advanced Facials",
         depositNote:
-          "A $10 Zelle deposit holds any appointment. These visits need more preparation and a reserved block.",
+          "A $10 Zelle deposit is required for these services over $100. These visits need more preparation and a reserved block.",
         items: [
           {
             id: "advanced-hydra-fusion",
@@ -294,7 +293,7 @@ export const CATEGORIES: Category[] = [
         id: "laser-services",
         title: "Laser Hair Removal",
         blurb:
-          "Ask us about current laser pricing. Bundle 2 areas and save 15%. Refer a friend: $25 off for both of you. A $10 Zelle deposit holds any appointment. The consultation is free.",
+          "Ask us about current laser pricing. Bundle 2 areas and save 15%. Refer a friend: $25 off for both of you. The consultation is free. A $10 Zelle deposit is required only when the laser service is over $100.",
         items: [
           {
             id: "laser-consult",
@@ -317,9 +316,9 @@ export const CATEGORIES: Category[] = [
         items: [
           { id: "lashes-strip", name: "Strip Eyelash", price: "$20" },
           { id: "lashes-individual", name: "Individual Lashes", price: "$50 & up" },
-          { id: "lashes-classic", name: "Classic Extensions", price: "$110 & up" },
-          { id: "lashes-volume", name: "Volume Lashes", price: "$130 & up" },
-          { id: "lashes-mega", name: "Mega Volume Lashes", price: "$160 & up" },
+          { id: "lashes-classic", name: "Classic Extensions", price: "$110 & up", deposit: "$10 Zelle deposit" },
+          { id: "lashes-volume", name: "Volume Lashes", price: "$130 & up", deposit: "$10 Zelle deposit" },
+          { id: "lashes-mega", name: "Mega Volume Lashes", price: "$160 & up", deposit: "$10 Zelle deposit" },
         ],
       },
     ],
@@ -416,15 +415,16 @@ export const LASER_HAIR_NOTICE =
 export const BOOKING_CONSENT_TEXT =
   "I accept CT Nails & Spa's Terms & Conditions and consent that individual results vary, no service or treatment outcome is guaranteed 100%, and laser hair reduction requires multiple sessions depending on hair amount, hormones, and individual growth cycles.";
 
-export const BOOKING_DEPOSIT_SHORT = "A $10 Zelle deposit holds any appointment.";
+export const BOOKING_DEPOSIT_SHORT =
+  "No deposit is required for nail services or services $100 and under. A $10 Zelle deposit is required only for high-priced services over $100.";
 
 export const BOOKING_DEPOSIT_INSTRUCTIONS =
-  "To hold your appointment, please send a $10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo. Your $10 deposit will be taken off your bill on the day of your service.";
+  "No deposit is required for nail services or services $100 and under. For a high-priced service over $100, send a $10 deposit by Zelle to tonyspa5050@gmail.com or https://www.myspa.care/pay and put your name and appointment date in the memo. The $10 deposit is taken off the bill on the day of service.";
 
 export const POLICY_POINTS = [
-  "This request does not charge your card. A $10 Zelle deposit holds any appointment.",
-  "To hold your appointment, please send a $10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo. Your $10 deposit will be taken off your bill on the day of your service.",
-  "The same $10 Zelle deposit holds every service, including nails, facials, laser, waxing, lashes, brows, and the kids menu.",
+  "This request does not charge your card. No deposit is required for nail services or services $100 and under.",
+  "A $10 Zelle deposit is required only for high-priced services over $100. Send it to tonyspa5050@gmail.com or https://www.myspa.care/pay and put your name and appointment date in the memo. The $10 deposit is taken off the bill on the day of service.",
+  "Nail services, and any other service priced $100 or under, do not need a deposit for now.",
   "A deposit stands for the time we hold and may lose if we cannot refill it. It is not a punishment, and we do not add a fee on top.",
   "Cancel or move your visit at least 24 hours ahead: we refund the deposit, or move it to a new time if you prefer.",
   "Cancel with less than 24 hours, or miss the visit: we may keep the deposit, and only up to the value of the time we held and could not rebook. If no deposit was paid, we do not create a new charge.",

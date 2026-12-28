@@ -76,8 +76,9 @@ function PayPage() {
         <section className="mt-6 rounded-[1.5rem] bg-paper p-5 text-lg leading-relaxed ring-1 ring-line sm:p-7">
           <h2 className="font-display text-3xl font-medium">Amounts</h2>
           <p className="mt-4">
-            <span className="font-medium">Clients:</span> A $10 deposit holds any appointment. It is
-            taken off the bill on the day of your service.
+            <span className="font-medium">Clients:</span> No deposit is required for nail services or
+            services $100 and under. A $10 Zelle deposit is required only for high-priced services
+            over $100, and it is taken off the bill on the day of service.
           </p>
           <p className="mt-3">
             <span className="font-medium">Partners:</span> Pay the chosen plan in full, $12/month or

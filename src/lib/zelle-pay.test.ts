@@ -14,7 +14,8 @@ describe("Zelle pay page", () => {
     assert.match(payPage, /tonyspa5050@gmail.com/);
     assert.match(payPage, /Copy/);
     assert.match(payPage, /Open your bank app/);
-    assert.match(payPage, /\$10 deposit holds any appointment/);
+    assert.match(payPage, /No deposit is required for nail services/);
+    assert.match(payPage, /high-priced services/);
     assert.match(payPage, /No partial payments/);
     assert.match(payPage, /account holder/);
     assert.match(payPage, /SALON\.phoneDisplay/);
