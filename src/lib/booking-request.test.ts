@@ -36,6 +36,7 @@ const base: BookingFields = {
   time: "10:00",
   note: "Gel polish please",
   agreed: true,
+  consent: true,
   selected: [
     { id: "manicures-regular", name: "Regular Manicure", price: "$30" },
     {
@@ -49,7 +50,7 @@ const base: BookingFields = {
 };
 
 describe("validateBooking", () => {
-  it("requires a name, a phone or email, a date, a time, and the spa policy", () => {
+  it("requires a name, a phone or email, a date, a time, the spa policy, and consent", () => {
     const errors = validateBooking({
       ...base,
       name: " ",
@@ -58,12 +59,17 @@ describe("validateBooking", () => {
       date: "",
       time: "",
       agreed: false,
+      consent: false,
     });
     assert.equal(errors.name, "Please enter your name.");
     assert.equal(errors.contact, "Please add a phone number or email so the salon can reach you.");
     assert.equal(errors.date, "Please pick a date on the calendar.");
     assert.equal(errors.time, "Please pick an open time.");
     assert.equal(errors.agreed, "Please agree to the Spa Policy before sending your request.");
+    assert.equal(
+      errors.consent,
+      "Please accept the Terms & Conditions and consent before sending your request.",
+    );
     assert.equal(hasBookingErrors(errors), true);
   });
 
@@ -116,6 +122,8 @@ describe("buildFormSubmitPayload", () => {
       "To hold your appointment, please send a $10 deposit by Zelle to tonyspa5050@gmail.com and put your name and appointment date in the memo. Your $10 deposit will be taken off your bill on the day of your service.",
     );
     assert.equal(payload["Spa Policy Agreed"], "Yes");
+    assert.equal(payload["Terms & Consent Accepted"], "Yes");
+    assert.match(payload["Request Summary"], /Terms & Consent Accepted: Yes/);
     assert.match(payload["Request Summary"], /Email: maya@example.com/);
   });
 
@@ -216,6 +224,7 @@ describe("postFormSubmit", () => {
     assert.match(calls[0]?.body["Appointment Link"] ?? "", /^https:\/\/myspa\.care\/appointment\?/);
     assert.equal(calls[0]?.body.Note, "Gel polish please");
     assert.equal(calls[0]?.body["Spa Policy Agreed"], "Yes");
+    assert.equal(calls[0]?.body["Terms & Consent Accepted"], "Yes");
     assert.match(calls[0]?.body["Request Summary"] ?? "", /Maya Chen/);
     assert.equal(calls[0]?.body._subject, "CT Nails & Spa — New Service Request from Maya Chen");
   });
@@ -305,5 +314,6 @@ describe("submitBookingRequest", () => {
     assert.equal(parsed?.name, base.name);
     assert.equal(parsed?.appointment?.ref, "ab12cd34");
     assert.equal(parsed?.selected.length, 2);
+    assert.equal(parsed?.consent, true);
   });
 });

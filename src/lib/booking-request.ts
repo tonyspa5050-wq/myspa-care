@@ -20,6 +20,7 @@ export type BookingFields = {
   time: string;
   note: string;
   agreed: boolean;
+  consent: boolean;
   selected: SelectedService[];
   honey?: string;
   appointment?: SavedAppointment;
@@ -32,6 +33,7 @@ export type BookingErrors = {
   date?: string;
   time?: string;
   agreed?: string;
+  consent?: string;
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -66,12 +68,23 @@ export function validateBooking(fields: BookingFields): BookingErrors {
     errors.agreed = "Please agree to the Spa Policy before sending your request.";
   }
 
+  if (!fields.consent) {
+    errors.consent =
+      "Please accept the Terms & Conditions and consent before sending your request.";
+  }
+
   return errors;
 }
 
 export function hasBookingErrors(errors: BookingErrors) {
   return Boolean(
-    errors.name || errors.contact || errors.email || errors.date || errors.time || errors.agreed,
+    errors.name ||
+      errors.contact ||
+      errors.email ||
+      errors.date ||
+      errors.time ||
+      errors.agreed ||
+      errors.consent,
   );
 }
 
@@ -114,6 +127,7 @@ export function buildRequestSummary(fields: BookingFields) {
     appointmentLink ? `Appointment: ${appointmentLink}` : "",
     fields.note.trim() ? `Note: ${fields.note.trim()}` : "",
     fields.agreed ? "Policy: I have read and accept the booking policy." : "",
+    fields.consent ? "Terms & Consent Accepted: Yes" : "",
   ]
     .filter((line) => line !== "")
     .join("\n");
@@ -150,8 +164,9 @@ export function buildFormSubmitPayload(fields: BookingFields) {
     "Appointment Link": appointmentLink || "—",
     Note: fields.note.trim() || "—",
     "Spa Policy Agreed": "Yes",
+    "Terms & Consent Accepted": "Yes",
     "Deposit Reminder": BOOKING_DEPOSIT_INSTRUCTIONS,
-    "Request Summary": buildRequestSummary({ ...fields, agreed: true }),
+    "Request Summary": buildRequestSummary({ ...fields, agreed: true, consent: true }),
   };
 
   if (email) {
@@ -240,6 +255,7 @@ export function serializeBookingFields(fields: BookingFields) {
     time: fields.time,
     note: fields.note,
     agreed: fields.agreed,
+    consent: fields.consent,
     selected: fields.selected,
     honey: fields.honey ?? "",
     appointment: fields.appointment,
@@ -256,6 +272,7 @@ export function parseBookingFields(input: unknown): BookingFields | null {
   if (typeof value.time !== "string") return null;
   if (typeof value.note !== "string") return null;
   if (typeof value.agreed !== "boolean") return null;
+  if (typeof value.consent !== "boolean") return null;
   if (!Array.isArray(value.selected)) return null;
 
   const selected = value.selected.flatMap((item) => {
@@ -305,6 +322,7 @@ export function parseBookingFields(input: unknown): BookingFields | null {
     time: value.time,
     note: value.note,
     agreed: value.agreed,
+    consent: value.consent,
     selected,
     honey: typeof value.honey === "string" ? value.honey : "",
     appointment,

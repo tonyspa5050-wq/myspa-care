@@ -8,9 +8,11 @@ import { RimanLink, ShopRimanNote } from "@/components/riman-shop";
 import { SiteFooter, SiteHeader, type ShopView } from "@/components/site-header";
 import { ZellePayQr } from "@/components/zelle-pay-qr";
 import {
+  BOOKING_CONSENT_TEXT,
   BOOKING_DEPOSIT_INSTRUCTIONS,
   BOOKING_DEPOSIT_SHORT,
   CATEGORIES,
+  LASER_HAIR_NOTICE,
   POLICY_POINTS,
   PRODUCTS,
   PRODUCTS_CATEGORY,
@@ -59,6 +61,7 @@ function Home() {
   const [note, setNote] = useState("");
   const [copied, setCopied] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const needle = query.trim().toLowerCase();
   const activeCategory = view !== "home" && view !== PRODUCTS_CATEGORY.id ? categoryById(view) : undefined;
@@ -136,12 +139,13 @@ function Home() {
     time,
     note,
     agreed,
+    consent,
     selected,
     appointment,
   });
 
   async function copyRequest() {
-    if (!agreed) return;
+    if (!agreed || !consent) return;
     try {
       await navigator.clipboard.writeText(request);
       setCopied(true);
@@ -305,6 +309,7 @@ function Home() {
             note={note}
             copied={copied}
             agreed={agreed}
+            consent={consent}
             request={request}
             appointment={appointment}
             appointmentRef={appointmentRef}
@@ -319,6 +324,7 @@ function Home() {
             onTime={setTime}
             onNote={setNote}
             onAgreed={setAgreed}
+            onConsent={setConsent}
             onCopy={copyRequest}
             onResetCopied={() => setCopied(false)}
           />
@@ -422,6 +428,15 @@ function CategorySwitcher({
   );
 }
 
+function LaserHairNotice() {
+  return (
+    <aside className="mt-4 max-w-2xl rounded-[1.4rem] bg-wine-soft p-4 text-sm leading-relaxed text-ink ring-1 ring-wine/10 sm:p-5">
+      <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">A note about results</p>
+      <p className="mt-2">{LASER_HAIR_NOTICE}</p>
+    </aside>
+  );
+}
+
 function CategoryServices({
   category,
   selected,
@@ -443,6 +458,7 @@ function CategoryServices({
       <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Now browsing</p>
       <h2 className="mt-2 font-display text-4xl font-medium tracking-tight">{category.title}</h2>
       <p className="mt-2 max-w-2xl text-muted">{category.summary}</p>
+      {category.id === "laser" ? <LaserHairNotice /> : null}
       {category.id === "skincare" ? <ShopRimanNote className="mt-4" /> : null}
 
       {category.highlight ? (
@@ -493,9 +509,12 @@ function SearchResults({
     return <p className="mt-8 text-muted">Nothing matches that. Try manicure, lashes, or wax.</p>;
   }
 
+  const showsLaser = hits.some((hit) => hit.category.id === "laser");
+
   return (
     <div className="mt-8">
       <h2 className="font-display text-3xl font-medium">Search results</h2>
+      {showsLaser ? <LaserHairNotice /> : null}
       <ul className="mt-4 divide-y divide-line border-y border-line">
         {hits.map(({ category, groupTitle, item }) => (
           <li key={item.id}>
@@ -633,6 +652,7 @@ function BookingPanel({
   note,
   copied,
   agreed,
+  consent,
   request,
   appointment,
   appointmentRef,
@@ -644,6 +664,7 @@ function BookingPanel({
   onTime,
   onNote,
   onAgreed,
+  onConsent,
   onCopy,
   onResetCopied,
 }: {
@@ -656,6 +677,7 @@ function BookingPanel({
   note: string;
   copied: boolean;
   agreed: boolean;
+  consent: boolean;
   request: string;
   appointment?: SavedAppointment;
   appointmentRef: string;
@@ -667,6 +689,7 @@ function BookingPanel({
   onTime: (value: string) => void;
   onNote: (value: string) => void;
   onAgreed: (value: boolean) => void;
+  onConsent: (value: boolean) => void;
   onCopy: () => void;
   onResetCopied: () => void;
 }) {
@@ -722,6 +745,7 @@ function BookingPanel({
       time,
       note,
       agreed,
+      consent,
       selected,
       honey,
       appointment: nextAppointment,
@@ -990,6 +1014,27 @@ function BookingPanel({
           </p>
         ) : null}
 
+        <label className="mt-4 flex items-start gap-3 text-sm leading-relaxed">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(event) => {
+              onConsent(event.target.checked);
+              onResetCopied();
+              clearFieldError("consent");
+            }}
+            className="mt-1 size-5 shrink-0 accent-wine"
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={errors.consent ? "booking-consent-error" : undefined}
+          />
+          <span>{BOOKING_CONSENT_TEXT}</span>
+        </label>
+        {errors.consent ? (
+          <p id="booking-consent-error" className="mt-2 text-sm text-wine" role="alert">
+            {errors.consent}
+          </p>
+        ) : null}
+
         <pre className="mt-4 overflow-x-auto rounded-xl bg-bg p-4 text-sm leading-relaxed whitespace-pre-wrap">
           {request}
         </pre>
@@ -1018,12 +1063,12 @@ function BookingPanel({
           <button
             type="button"
             onClick={onCopy}
-            disabled={!agreed || sending}
+            disabled={!agreed || !consent || sending}
             className="min-h-12 rounded-full border border-line px-5 disabled:opacity-40"
           >
             {copied ? "Copied" : "Copy my request"}
           </button>
-          {agreed && !sending ? (
+          {agreed && consent && !sending ? (
             <a
               href={`sms:${SALON.phoneTel}?&body=${encodeURIComponent(request)}`}
               className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5"
