@@ -66,8 +66,8 @@ describe("Chloe Nails & Spa partner preview", () => {
     assert.match(menuPage, /noindex, nofollow/);
     assert.match(bookPage, /noindex, nofollow/);
     assert.match(bookPage, /Preview Mode — once activated, this books directly into your Google Calendar and notifies your salon/);
+    assert.match(bookPage, /submitPartnerBooking/);
     assert.doesNotMatch(bookPage, /\/api\/booking/);
-    assert.doesNotMatch(bookPage, /fetch\(/);
     assert.doesNotMatch(homepage, /\/preview\/chloe-nails-spa/);
     assert.doesNotMatch(header, /\/preview\/chloe-nails-spa/);
     assert.doesNotMatch(partnersPage, /\/preview\/chloe-nails-spa/);

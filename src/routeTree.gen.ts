@@ -18,6 +18,7 @@ import { Route as ApiAvailabilityRouteImport } from './routes/api/availability'
 import { Route as ApiBookingRouteImport } from './routes/api/booking'
 import { Route as ApiCalendarRouteImport } from './routes/api/calendar'
 import { Route as ApiPartnerRouteImport } from './routes/api/partner'
+import { Route as ApiPartnerBookingRouteImport } from './routes/api/partner-booking'
 import { Route as PartnersIndexRouteImport } from './routes/partners/index'
 import { Route as PartnersTermsRouteImport } from './routes/partners/terms'
 import { Route as PreviewChloeNailsSpaIndexRouteImport } from './routes/preview/chloe-nails-spa/index'
@@ -68,6 +69,11 @@ const ApiPartnerRoute = ApiPartnerRouteImport.update({
   path: '/api/partner',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPartnerBookingRoute = ApiPartnerBookingRouteImport.update({
+  id: '/api/partner-booking',
+  path: '/api/partner-booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PartnersIndexRoute = PartnersIndexRouteImport.update({
   id: '/partners/',
   path: '/partners/',
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
   '/api/partner': typeof ApiPartnerRoute
+  '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners/': typeof PartnersIndexRoute
   '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
   '/api/partner': typeof ApiPartnerRoute
+  '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners': typeof PartnersIndexRoute
   '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
   '/api/partner': typeof ApiPartnerRoute
+  '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners/': typeof PartnersIndexRoute
   '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
     | '/api/booking'
     | '/api/calendar'
     | '/api/partner'
+    | '/api/partner-booking'
     | '/partners/terms'
     | '/partners/'
     | '/preview/chloe-nails-spa/book'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/api/booking'
     | '/api/calendar'
     | '/api/partner'
+    | '/api/partner-booking'
     | '/partners/terms'
     | '/partners'
     | '/preview/chloe-nails-spa/book'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/api/booking'
     | '/api/calendar'
     | '/api/partner'
+    | '/api/partner-booking'
     | '/partners/terms'
     | '/partners/'
     | '/preview/chloe-nails-spa/book'
@@ -195,6 +207,7 @@ export interface RootRouteChildren {
   ApiBookingRoute: typeof ApiBookingRoute
   ApiCalendarRoute: typeof ApiCalendarRoute
   ApiPartnerRoute: typeof ApiPartnerRoute
+  ApiPartnerBookingRoute: typeof ApiPartnerBookingRoute
   PartnersTermsRoute: typeof PartnersTermsRoute
   PartnersIndexRoute: typeof PartnersIndexRoute
   PreviewChloeNailsSpaBookRoute: typeof PreviewChloeNailsSpaBookRoute
@@ -266,6 +279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPartnerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/partner-booking': {
+      id: '/api/partner-booking'
+      path: '/api/partner-booking'
+      fullPath: '/api/partner-booking'
+      preLoaderRoute: typeof ApiPartnerBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/partners/': {
       id: '/partners/'
       path: '/partners'
@@ -307,6 +327,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBookingRoute: ApiBookingRoute,
   ApiCalendarRoute: ApiCalendarRoute,
   ApiPartnerRoute: ApiPartnerRoute,
+  ApiPartnerBookingRoute: ApiPartnerBookingRoute,
   PartnersTermsRoute: PartnersTermsRoute,
   PartnersIndexRoute: PartnersIndexRoute,
   PreviewChloeNailsSpaBookRoute: PreviewChloeNailsSpaBookRoute,

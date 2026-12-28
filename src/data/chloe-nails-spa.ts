@@ -22,6 +22,7 @@ export const CHLOE_SALON = {
   timezone: "America/New_York",
   hiring: "Now Hiring: Nail Tech & Esthetician",
   priceNote: "Prices are subject to change without prior notice.",
+  slug: "chloe-nails-spa",
   menuPath: "/preview/chloe-nails-spa",
   bookPath: "/preview/chloe-nails-spa/book",
 } as const;

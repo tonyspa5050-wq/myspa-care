@@ -15,6 +15,7 @@ import {
   isChloeOpenSlot,
   parseChloeBookSearch,
 } from "@/lib/chloe-preview-schedule";
+import { submitPartnerBooking } from "@/lib/partner-booking";
 
 export const Route = createFileRoute("/preview/chloe-nails-spa/book")({
   validateSearch: (search: Record<string, unknown>) => parseChloeBookSearch(search),
@@ -50,6 +51,8 @@ function ChloeBookPreviewPage() {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [honey, setHoney] = useState("");
 
   const selectedDay = days.find((day) => day.date === date) ?? days[0];
   const selectedService = serviceId ? findChloeService(serviceId) : undefined;
@@ -61,8 +64,9 @@ function ChloeBookPreviewPage() {
     setError("");
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sending) return;
     if (!selectedService) {
       setError("Please choose a service.");
       return;
@@ -80,7 +84,27 @@ function ChloeBookPreviewPage() {
       return;
     }
     setError("");
-    setConfirmed(true);
+    setSending(true);
+    try {
+      await submitPartnerBooking({
+        partnerSlug: CHLOE_SALON.slug,
+        service: chloeServiceLabel(selectedService),
+        date,
+        time,
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        notes: notes.trim(),
+        pageUrl: window.location.href,
+        honey,
+      });
+      setConfirmed(true);
+    } catch {
+      setConfirmed(false);
+      setError("We could not send this booking just now. Please try again in a moment.");
+    } finally {
+      setSending(false);
+    }
   }
 
   if (confirmed && selectedService) {
@@ -115,8 +139,8 @@ function ChloeBookPreviewPage() {
             </div>
           </dl>
           <p className="mt-4 text-sm leading-relaxed text-[var(--chloe-muted)]">
-            Nothing was sent to a live calendar, inbox, or booking API. This confirmation is only for
-            the partner preview.
+            mySpa.care received this preview booking so partner referrals can be counted. It did not
+            book a live Google Calendar time for the salon.
           </p>
           <button
             type="button"
@@ -149,7 +173,7 @@ function ChloeBookPreviewPage() {
       </p>
 
       <form
-        className="mt-6 rounded-[1.5rem] bg-[var(--chloe-paper)] p-5 ring-1 ring-[var(--chloe-line)] sm:p-7"
+        className="relative mt-6 rounded-[1.5rem] bg-[var(--chloe-paper)] p-5 ring-1 ring-[var(--chloe-line)] sm:p-7"
         onSubmit={onSubmit}
         noValidate
       >
@@ -297,6 +321,20 @@ function ChloeBookPreviewPage() {
           />
         </label>
 
+        <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+          <label>
+            Leave this blank
+            <input
+              type="text"
+              name="_honey"
+              value={honey}
+              onChange={(event) => setHoney(event.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </label>
+        </div>
+
         {error ? (
           <p className="mt-4 rounded-xl bg-[var(--chloe-blush)] px-4 py-3 text-sm" role="alert">
             {error}
@@ -305,12 +343,13 @@ function ChloeBookPreviewPage() {
 
         <button
           type="submit"
-          className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--chloe-rose)] px-5 font-medium text-[var(--chloe-on-rose)] sm:w-auto"
+          disabled={sending}
+          className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--chloe-rose)] px-5 font-medium text-[var(--chloe-on-rose)] disabled:opacity-40 sm:w-auto"
         >
-          Preview booking
+          {sending ? "Sending…" : "Preview booking"}
         </button>
         <p className="mt-3 text-sm leading-relaxed text-[var(--chloe-muted)]">
-          Preview only. This form does not send email or book a live calendar.
+          Preview only. This notifies mySpa.care and does not book a live salon calendar.
         </p>
       </form>
     </ChloePreviewShell>
