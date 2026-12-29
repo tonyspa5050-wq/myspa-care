@@ -17,7 +17,9 @@ import {
   PRODUCTS,
   PRODUCTS_CATEGORY,
   SALON,
+  bookingDurationMinutes,
   categoryById,
+  durationForService,
   findService,
   type Category,
   type SelectedService,
@@ -116,6 +118,7 @@ function Home() {
         : [...current, { id: item.id, name: item.name, price: item.price, deposit: item.deposit }],
     );
     setCopied(false);
+    setTime("");
   }
 
   const appointment = useMemo<SavedAppointment | undefined>(() => {
@@ -126,6 +129,7 @@ function Home() {
       date,
       time,
       services: selected.map((item) => item.name),
+      durationMinutes: bookingDurationMinutes(selected),
       note: note.trim(),
       createdAt: "",
     };
@@ -579,6 +583,7 @@ function ServiceButton({
         {item.detail ? (
           <span className="mt-1 block text-sm leading-relaxed text-muted">{item.detail}</span>
         ) : null}
+        <span className="mt-1 block text-xs text-muted">{durationForService(item.id)} min</span>
         <span className="mt-1 block text-xs tracking-wide text-wine">
           {added ? "Added to your request" : "Tap to add"}
         </span>
@@ -727,6 +732,7 @@ function BookingPanel({
       date,
       time,
       services: selected.map((item) => item.name),
+      durationMinutes: bookingDurationMinutes(selected),
       note: note.trim(),
       createdAt: new Date().toISOString(),
     };
@@ -808,6 +814,9 @@ function BookingPanel({
               time: savedAppointment.time,
               services: savedAppointment.services.join(" · "),
               note: savedAppointment.note || undefined,
+              duration: savedAppointment.durationMinutes
+                ? String(savedAppointment.durationMinutes)
+                : undefined,
             }}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-wine px-5 font-medium text-on-wine"
           >
@@ -931,6 +940,7 @@ function BookingPanel({
           <DateTimePicker
             date={date}
             time={time}
+            durationMinutes={bookingDurationMinutes(selected)}
             dateError={errors.date}
             timeError={errors.time}
             onDate={(value) => {

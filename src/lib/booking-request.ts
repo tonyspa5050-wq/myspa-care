@@ -1,10 +1,17 @@
 import {
   BOOKING_DEPOSIT_INSTRUCTIONS,
   SALON,
+  bookingDurationMinutes,
   type SelectedService,
 } from "../data/salon.ts";
 import { publicAppointmentUrl, type SavedAppointment } from "./appointments.ts";
-import { formatDisplayDate, formatDisplayTime, isIsoDate, isSlotTime } from "./salon-time.ts";
+import {
+  bookingEndTime,
+  formatDisplayDate,
+  formatDisplayTime,
+  isIsoDate,
+  isSlotTime,
+} from "./salon-time.ts";
 
 export const FORMSUBMIT_ENDPOINT = "https://sendm8.com/f/tonyspa5050@gmail.com";
 export const BOOKING_API_PATH = "/api/booking";
@@ -100,7 +107,9 @@ export function bookingDateLabel(fields: BookingFields) {
 }
 
 export function bookingTimeLabel(fields: BookingFields) {
-  return isSlotTime(fields.time) ? formatDisplayTime(fields.time) : "—";
+  if (!isSlotTime(fields.time)) return "—";
+  const duration = bookingDurationMinutes(fields.selected);
+  return `${formatDisplayTime(fields.time)}–${formatDisplayTime(bookingEndTime(fields.time, duration))}`;
 }
 
 export function appointmentLinkFor(fields: BookingFields) {
@@ -124,6 +133,7 @@ export function buildRequestSummary(fields: BookingFields) {
     `Email: ${fields.email.trim() || "—"}`,
     `Date: ${bookingDateLabel(fields)}`,
     `Time: ${bookingTimeLabel(fields)}`,
+    `Duration: ${bookingDurationMinutes(fields.selected)} min`,
     appointmentLink ? `Appointment: ${appointmentLink}` : "",
     fields.note.trim() ? `Note: ${fields.note.trim()}` : "",
     fields.agreed ? "Policy: I have read and accept the booking policy." : "",
@@ -139,6 +149,7 @@ export function buildAutoresponse(fields: BookingFields) {
     `Service: ${selectedServicesLabel(fields.selected)}`,
     `Date: ${bookingDateLabel(fields)}`,
     `Time: ${bookingTimeLabel(fields)} Eastern`,
+    `Duration: ${bookingDurationMinutes(fields.selected)} min`,
     `View your appointment: ${appointmentLinkFor(fields) || "https://myspa.care/appointment"}`,
     `${SALON.name}`,
     SALON.address,
@@ -166,6 +177,7 @@ export function buildFormSubmitPayload(fields: BookingFields) {
     "Selected Services": selectedServicesLabel(fields.selected),
     Date: bookingDateLabel(fields),
     Time: `${bookingTimeLabel(fields)} Eastern`,
+    Duration: `${bookingDurationMinutes(fields.selected)} min`,
     "Appointment Link": appointmentLink || "—",
     Note: fields.note.trim() || "—",
     "Spa Policy Agreed": "Yes",

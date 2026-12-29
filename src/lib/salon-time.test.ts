@@ -42,4 +42,27 @@ describe("salon slots", () => {
     assert.equal(slotOverlapsBusy("2026-12-28", "10:30", [{ start, end }]), true);
     assert.equal(slotOverlapsBusy("2026-12-28", "11:00", [{ start, end }]), false);
   });
+
+  it("blocks a 60-minute start inside a booked hour and lets a 30-minute visit fit a 30-minute gap", () => {
+    const start = zonedLocalToUtc(2026, 12, 28, 10, 0, 0).toISOString();
+    const end = zonedLocalToUtc(2026, 12, 28, 11, 0, 0).toISOString();
+    const busy = [{ start, end }];
+    assert.equal(slotOverlapsBusy("2026-12-28", "09:30", busy, 60), true);
+    assert.equal(slotOverlapsBusy("2026-12-28", "10:00", busy, 60), true);
+    assert.equal(slotOverlapsBusy("2026-12-28", "10:30", busy, 60), true);
+    assert.equal(slotOverlapsBusy("2026-12-28", "11:00", busy, 60), false);
+
+    const gapBusy = [
+      {
+        start: zonedLocalToUtc(2026, 12, 28, 9, 0, 0).toISOString(),
+        end: zonedLocalToUtc(2026, 12, 28, 9, 30, 0).toISOString(),
+      },
+      {
+        start: zonedLocalToUtc(2026, 12, 28, 10, 0, 0).toISOString(),
+        end: zonedLocalToUtc(2026, 12, 28, 10, 30, 0).toISOString(),
+      },
+    ];
+    assert.equal(slotOverlapsBusy("2026-12-28", "09:30", gapBusy, 30), false);
+    assert.equal(slotOverlapsBusy("2026-12-28", "09:30", gapBusy, 60), true);
+  });
 });

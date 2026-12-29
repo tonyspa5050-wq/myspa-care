@@ -192,7 +192,7 @@ export const CATEGORIES: Category[] = [
           {
             id: "signature-derma-express",
             name: "Derma Plane Express",
-            detail: "30 min",
+            detail: "55 min",
             price: "$65",
           },
           {
@@ -218,14 +218,14 @@ export const CATEGORIES: Category[] = [
           {
             id: "signature-age-rewind",
             name: "Age Rewind & Renew",
-            detail: "60 min",
+            detail: "75 min",
             price: "$135",
             deposit: "$10 Zelle deposit",
           },
           {
             id: "signature-derma-deluxe",
             name: "Derma Plane Deluxe",
-            detail: "60 min",
+            detail: "75 min",
             price: "$145",
             deposit: "$10 Zelle deposit",
           },
@@ -240,14 +240,14 @@ export const CATEGORIES: Category[] = [
           {
             id: "advanced-hydra-fusion",
             name: "Hydra Fusion",
-            detail: "60 min",
+            detail: "75 min",
             price: "$160",
             deposit: "$10 Zelle deposit",
           },
           {
             id: "advanced-oxygen",
             name: "Oxygen Facial",
-            detail: "60 min",
+            detail: "75 min",
             price: "$175",
             deposit: "$10 Zelle deposit",
           },
@@ -261,21 +261,21 @@ export const CATEGORIES: Category[] = [
           {
             id: "advanced-collagen",
             name: "Collagen Boost Therapy",
-            detail: "60 min",
+            detail: "90 min",
             price: "$250",
             deposit: "$10 Zelle deposit",
           },
           {
             id: "advanced-salmon",
             name: "Salmon DNA Therapy",
-            detail: "75 min",
+            detail: "90 min",
             price: "$400",
             deposit: "$10 Zelle deposit",
           },
           {
             id: "advanced-plasma",
             name: "Youth Plasma Therapy",
-            detail: "60 min",
+            detail: "90 min",
             price: "$500",
             deposit: "$10 Zelle deposit",
           },
@@ -442,4 +442,87 @@ export function findService(id: string): ServiceItem | undefined {
 
 export function categoryById(id: string): Category | undefined {
   return CATEGORIES.find((category) => category.id === id);
+}
+
+/** One duration per bookable service, in minutes. */
+export const SERVICE_DURATION_MINUTES: Record<string, number> = {
+  "manicures-regular": 30,
+  "manicures-signature": 45,
+  "manicures-phoenix": 45,
+  "pedicures-basic": 30,
+  "pedicures-deluxe": 45,
+  "pedicures-ultimate": 45,
+  "pedicures-collagen": 45,
+  "pedicures-volcano": 45,
+  "pedicures-phoenix-jelly": 60,
+  "pedicures-gel-addon": 15,
+  "enhancements-acrylic-full": 60,
+  "enhancements-acrylic-fill": 60,
+  "enhancements-acrylic-gel-full": 60,
+  "enhancements-acrylic-gel-fill": 60,
+  "enhancements-gelx-full": 60,
+  "enhancements-gelx-fill": 60,
+  "enhancements-builder-fill": 60,
+  "enhancements-powder-full": 60,
+  "enhancements-powder-fill": 60,
+  "enhancements-gel-color": 45,
+  "enhancements-pink-white-full": 60,
+  "enhancements-pink-white-fill": 60,
+  "enhancements-ombre": 60,
+  "enhancements-sns": 60,
+  "enhancements-french": 30,
+  "enhancements-gel-change": 30,
+  "nail-care-shape": 15,
+  "nail-care-repair": 30,
+  "nail-care-design": 30,
+  "nail-care-paraffin": 15,
+  "nail-care-polish-hands": 15,
+  "nail-care-polish-feet": 15,
+  "skincare-m6-analysis": 55,
+  "signature-derma-express": 55,
+  "signature-glow": 60,
+  "signature-calm": 60,
+  "signature-blemish": 60,
+  "signature-age-rewind": 75,
+  "signature-derma-deluxe": 75,
+  "advanced-hydra-fusion": 75,
+  "advanced-oxygen": 75,
+  "advanced-hydra-luxe": 90,
+  "advanced-collagen": 90,
+  "advanced-salmon": 90,
+  "advanced-plasma": 90,
+  "laser-consult": 30,
+  "lashes-strip": 30,
+  "lashes-individual": 60,
+  "lashes-classic": 90,
+  "lashes-volume": 120,
+  "lashes-mega": 150,
+  "brows-wax": 15,
+  "brows-tint": 30,
+  "brows-permanent": 120,
+  "waxing-lip": 15,
+  "waxing-chin": 15,
+  "waxing-underarm": 20,
+  "waxing-half-legs": 30,
+  "waxing-whole-legs": 45,
+  "waxing-full-arm": 30,
+  "waxing-bikini": 30,
+  "waxing-brazilian": 30,
+  "kids-polish-hands": 15,
+  "kids-polish-feet": 15,
+  "kids-manicure": 30,
+  "kids-gel-manicure": 45,
+  "kids-pedicure": 30,
+  "kids-gel-pedicure": 45,
+};
+
+export const DEFAULT_BOOKING_MINUTES = 30;
+
+export function durationForService(id: string) {
+  return SERVICE_DURATION_MINUTES[id] ?? DEFAULT_BOOKING_MINUTES;
+}
+
+export function bookingDurationMinutes(selected: { id: string }[]) {
+  if (!selected.length) return DEFAULT_BOOKING_MINUTES;
+  return selected.reduce((total, item) => total + durationForService(item.id), 0);
 }

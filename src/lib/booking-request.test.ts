@@ -40,7 +40,7 @@ const base: BookingFields = {
   selected: [
     { id: "manicures-regular", name: "Regular Manicure", price: "$30" },
     {
-      id: "signature-facials-glow",
+      id: "signature-glow",
       name: "Signature Glow",
       price: "$90",
       deposit: "$10 Zelle deposit",
@@ -107,7 +107,8 @@ describe("buildFormSubmitPayload", () => {
     assert.equal(payload.Email, "maya@example.com");
     assert.match(payload["Selected Services"], /Regular Manicure/);
     assert.equal(payload.Date, "Monday, December 28, 2026");
-    assert.equal(payload.Time, "10:00 AM Eastern");
+    assert.equal(payload.Time, "10:00 AM–11:30 AM Eastern");
+    assert.equal(payload.Duration, "90 min");
     assert.match(payload["Appointment Link"], /^https:\/\/myspa\.care\/appointment\?/);
     assert.match(payload["Appointment Link"], /date=2026-12-28/);
     assert.match(payload["Appointment Link"], /time=10%3A00/);
@@ -151,7 +152,8 @@ describe("buildRequestSummary", () => {
     assert.match(summary, /Email: maya@example.com/);
     assert.match(summary, /Regular Manicure/);
     assert.match(summary, /Date: Monday, December 28, 2026/);
-    assert.match(summary, /Time: 10:00 AM/);
+    assert.match(summary, /Time: 10:00 AM–11:30 AM/);
+    assert.match(summary, /Duration: 90 min/);
     assert.match(summary, /https:\/\/myspa\.care\/appointment\?/);
   });
 });
@@ -241,7 +243,7 @@ describe("postFormSubmit", () => {
     assert.equal(calls[0]?.body.Email, "—");
     assert.match(calls[0]?.body["Selected Services"] ?? "", /Regular Manicure/);
     assert.equal(calls[0]?.body.Date, "Monday, December 28, 2026");
-    assert.equal(calls[0]?.body.Time, "10:00 AM Eastern");
+    assert.equal(calls[0]?.body.Time, "10:00 AM–11:30 AM Eastern");
     assert.match(calls[0]?.body["Appointment Link"] ?? "", /^https:\/\/myspa\.care\/appointment\?/);
     assert.equal(calls[0]?.body.Note, "Gel polish please");
     assert.equal(calls[0]?.body["Spa Policy Agreed"], "Yes");
