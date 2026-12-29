@@ -30,6 +30,9 @@ describe("service durations", () => {
     assert.equal(durationForService("advanced-salmon"), 75);
     assert.equal(durationForService("advanced-plasma"), 60);
     assert.equal(durationForService("skincare-m6-analysis"), 55);
+    assert.equal(durationForService("laser-consult"), 30);
+    assert.equal(durationForService("laser-lip-chin"), 15);
+    assert.equal(durationForService("laser-full-body"), 90);
     assert.equal(bookingDurationMinutes([{ id: "pedicures-basic" }, { id: "manicures-regular" }]), 60);
   });
 });
