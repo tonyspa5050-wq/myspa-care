@@ -9,7 +9,7 @@ import {
   isClosedHoliday,
   isPastDate,
   monthLabel,
-  slotOverlapsBusy,
+  slotFitsBooking,
   todayIso,
   visibleSlots,
   weekdayOfIso,
@@ -26,6 +26,7 @@ type DateTimePickerProps = {
   timeError?: string;
   onDate: (value: string) => void;
   onTime: (value: string) => void;
+  durationMinutes?: number;
 };
 
 export function DateTimePicker({
@@ -35,6 +36,7 @@ export function DateTimePicker({
   timeError,
   onDate,
   onTime,
+  durationMinutes = 30,
 }: DateTimePickerProps) {
   const today = todayIso();
   const selected = date || defaultBookingDate();
@@ -72,7 +74,7 @@ export function DateTimePicker({
     };
   }, [selected]);
 
-  const slots = useMemo(() => visibleSlots(selected), [selected]);
+  const slots = useMemo(() => visibleSlots(selected, new Date(), durationMinutes), [selected, durationMinutes]);
   const cells = useMemo(() => monthCells(view.year, view.month), [view.year, view.month]);
   const canGoPrev = compareIsoDates(`${view.year}-${String(view.month).padStart(2, "0")}-01`, `${today.slice(0, 7)}-01`) > 0;
 
@@ -146,12 +148,14 @@ export function DateTimePicker({
           })}
         </div>
 
-        <p className="mt-4 text-sm text-muted">{formatDisplayDate(selected)}</p>
+        <p className="mt-4 text-sm text-muted">
+          {formatDisplayDate(selected)} · {durationMinutes} min visit
+        </p>
         {dateError ? <p className="mt-1 text-sm text-wine">{dateError}</p> : null}
 
         <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {slots.map((slot) => {
-            const booked = slotOverlapsBusy(selected, slot.time, busy);
+            const booked = !slotFitsBooking(selected, slot.time, durationMinutes, busy);
             const isSelected = time === slot.time;
             return (
               <button

@@ -18,6 +18,7 @@ export const Route = createFileRoute("/appointment")({
     time: typeof search.time === "string" ? search.time : undefined,
     services: typeof search.services === "string" ? search.services : undefined,
     note: typeof search.note === "string" ? search.note : undefined,
+    duration: typeof search.duration === "string" ? search.duration : undefined,
   }),
   component: AppointmentPage,
 });

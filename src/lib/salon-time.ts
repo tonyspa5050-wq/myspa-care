@@ -2,6 +2,7 @@ export const SALON_TIMEZONE = "America/New_York";
 export const SLOT_MINUTES = 30;
 export const OPEN_MINUTES = 9 * 60;
 export const LAST_SLOT_MINUTES = 17 * 60 + 30;
+export const CLOSE_MINUTES = 18 * 60;
 export const PUBLIC_SITE_ORIGIN = "https://myspa.care";
 
 export type BusyInterval = {
@@ -128,8 +129,12 @@ export function slotStartUtc(isoDate: string, time: string) {
   return zonedLocalToUtc(year, month, day, Math.floor(minutes / 60), minutes % 60, 0);
 }
 
-export function slotEndUtc(isoDate: string, time: string) {
-  return new Date(slotStartUtc(isoDate, time).getTime() + SLOT_MINUTES * 60_000);
+export function slotEndUtc(isoDate: string, time: string, durationMinutes = SLOT_MINUTES) {
+  return new Date(slotStartUtc(isoDate, time).getTime() + durationMinutes * 60_000);
+}
+
+export function bookingEndTime(time: string, durationMinutes: number) {
+  return minutesToTime(timeToMinutes(time) + durationMinutes);
 }
 
 export function allSlots(): TimeSlot[] {
@@ -158,9 +163,9 @@ export function isPastDate(isoDate: string, now = new Date()) {
   return compareIsoDates(isoDate, todayIso(now)) < 0;
 }
 
-export function visibleSlots(isoDate: string, now = new Date()): TimeSlot[] {
+export function visibleSlots(isoDate: string, now = new Date(), durationMinutes = SLOT_MINUTES): TimeSlot[] {
   if (!isIsoDate(isoDate) || isPastDate(isoDate, now) || isClosedHoliday(isoDate)) return [];
-  const slots = allSlots();
+  const slots = allSlots().filter((slot) => slot.startMinutes + durationMinutes <= CLOSE_MINUTES);
   if (isoDate !== todayIso(now)) return slots;
   const parts = zonedParts(now);
   const nowMinutes = parts.hour * 60 + parts.minute;
@@ -180,15 +185,31 @@ export function intervalsOverlap(startA: Date, endA: Date, startB: Date, endB: D
   return startA < endB && endA > startB;
 }
 
-export function slotOverlapsBusy(isoDate: string, time: string, busy: BusyInterval[]) {
+export function slotOverlapsBusy(
+  isoDate: string,
+  time: string,
+  busy: BusyInterval[],
+  durationMinutes = SLOT_MINUTES,
+) {
   const start = slotStartUtc(isoDate, time);
-  const end = slotEndUtc(isoDate, time);
+  const end = slotEndUtc(isoDate, time, durationMinutes);
   return busy.some((interval) => {
     const busyStart = new Date(interval.start);
     const busyEnd = new Date(interval.end);
     if (Number.isNaN(busyStart.getTime()) || Number.isNaN(busyEnd.getTime())) return false;
     return intervalsOverlap(start, end, busyStart, busyEnd);
   });
+}
+
+export function slotFitsBooking(
+  isoDate: string,
+  time: string,
+  durationMinutes: number,
+  busy: BusyInterval[],
+) {
+  if (!isSlotTime(time)) return false;
+  if (timeToMinutes(time) + durationMinutes > CLOSE_MINUTES) return false;
+  return !slotOverlapsBusy(isoDate, time, busy, durationMinutes);
 }
 
 export function monthLabel(year: number, month: number) {

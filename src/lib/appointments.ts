@@ -18,6 +18,7 @@ export type SavedAppointment = {
   date: string;
   time: string;
   services: string[];
+  durationMinutes?: number;
   note: string;
   createdAt: string;
 };
@@ -29,6 +30,7 @@ export type AppointmentSearch = {
   time?: string;
   services?: string;
   note?: string;
+  duration?: string;
 };
 
 export function createAppointmentRef() {
@@ -46,6 +48,7 @@ export function appointmentSearchFromSaved(appointment: SavedAppointment): Appoi
     time: appointment.time,
     services: appointment.services.join(" · "),
     note: appointment.note || undefined,
+    duration: appointment.durationMinutes ? String(appointment.durationMinutes) : undefined,
   };
 }
 
@@ -64,8 +67,20 @@ export function appointmentFromSearch(search: AppointmentSearch): SavedAppointme
       .map((item) => item.trim())
       .filter(Boolean),
     note: search.note?.trim() ?? "",
+    durationMinutes: parseDuration(search.duration),
     createdAt: "",
   };
+}
+
+function parseDuration(value: string | undefined) {
+  const minutes = Number(value);
+  return Number.isFinite(minutes) && minutes > 0 ? minutes : undefined;
+}
+
+function appointmentDuration(appointment: SavedAppointment) {
+  return appointment.durationMinutes && appointment.durationMinutes > 0
+    ? appointment.durationMinutes
+    : 30;
 }
 
 export function appointmentPath(appointment: SavedAppointment) {
@@ -108,7 +123,7 @@ export function localBusyForDate(isoDate: string) {
     .filter((item) => item.date === isoDate)
     .map((item) => ({
       start: slotStartUtc(item.date, item.time).toISOString(),
-      end: slotEndUtc(item.date, item.time).toISOString(),
+      end: slotEndUtc(item.date, item.time, appointmentDuration(item)).toISOString(),
     }));
 }
 
@@ -119,12 +134,15 @@ export function appointmentTitle(appointment: SavedAppointment) {
 export function appointmentDescription(appointment: SavedAppointment) {
   const services = appointment.services.length ? appointment.services.join(", ") : "Services to be confirmed";
   const note = appointment.note ? `\nNote: ${appointment.note}` : "";
-  return `${appointment.name}\n${formatDisplayDate(appointment.date)} at ${formatDisplayTime(appointment.time)}\n${services}${note}\n${SALON.phoneDisplay}`;
+  const end = formatDisplayTime(
+    `${String(Math.floor((Number(appointment.time.slice(0, 2)) * 60 + Number(appointment.time.slice(3)) + appointmentDuration(appointment)) / 60)).padStart(2, "0")}:${String((Number(appointment.time.slice(0, 2)) * 60 + Number(appointment.time.slice(3)) + appointmentDuration(appointment)) % 60).padStart(2, "0")}`,
+  );
+  return `${appointment.name}\n${formatDisplayDate(appointment.date)} at ${formatDisplayTime(appointment.time)}–${end}\n${services}${note}\n${SALON.phoneDisplay}`;
 }
 
 export function googleCalendarUrl(appointment: SavedAppointment) {
   const start = slotStartUtc(appointment.date, appointment.time);
-  const end = slotEndUtc(appointment.date, appointment.time);
+  const end = slotEndUtc(appointment.date, appointment.time, appointmentDuration(appointment));
   const stamp = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const params = new URLSearchParams({
     action: "TEMPLATE",
@@ -144,7 +162,7 @@ export function downloadAppointmentIcs(appointment: SavedAppointment) {
     description: appointmentDescription(appointment),
     location: SALON.address,
     start: slotStartUtc(appointment.date, appointment.time),
-    end: slotEndUtc(appointment.date, appointment.time),
+    end: slotEndUtc(appointment.date, appointment.time, appointmentDuration(appointment)),
   });
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
