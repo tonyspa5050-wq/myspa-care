@@ -199,6 +199,13 @@ export function SiteHeader({
               >
                 Request a time
               </a>
+              <a
+                href={variant === "home" ? "#reviews" : "/#reviews"}
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
+                onClick={() => setMenuOpen(false)}
+              >
+                Reviews
+              </a>
               <Link
                 to="/calendar"
                 className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
@@ -285,6 +292,16 @@ function HeaderCategoryNav({
             </Link>
           );
         })}
+        <a
+          href={onOpen ? "#reviews" : "/#reviews"}
+          className={`category-nav-link shrink-0 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-sm ${
+            overlay
+              ? "border border-white/25 bg-white/10 text-[#fffaf6] hover:bg-white/20"
+              : "border border-line bg-paper text-ink hover:border-wine/40"
+          }`}
+        >
+          Reviews
+        </a>
       </div>
     </nav>
   );

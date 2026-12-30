@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, ShoppingBag, Sparkles } from "lucide-react";
 import { AppointmentActions } from "@/components/appointment-actions";
+import { ClientReviews } from "@/components/client-reviews";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { HeroMedia } from "@/components/hero-media";
 import { RimanLink, ShopRimanNote } from "@/components/riman-shop";
@@ -389,7 +390,11 @@ function Home() {
             onCopy={copyRequest}
             onResetCopied={() => setCopied(false)}
           />
+        </section>
 
+        <ClientReviews />
+
+        <section className="mx-auto max-w-6xl px-4 sm:px-6">
           <SiteFooter extraTopClass="mt-10 pb-24 sm:pb-8" />
         </section>
       </main>
