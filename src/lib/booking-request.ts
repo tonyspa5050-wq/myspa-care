@@ -6,6 +6,10 @@ import {
 } from "../data/salon.ts";
 import { publicAppointmentUrl, type SavedAppointment } from "./appointments.ts";
 import {
+  applyConsultationTopic,
+  consultationTopicError,
+} from "./consultation-topic.ts";
+import {
   bookingEndTime,
   formatDisplayDate,
   formatDisplayTime,
@@ -29,6 +33,8 @@ export type BookingFields = {
   agreed: boolean;
   consent: boolean;
   selected: SelectedService[];
+  consultationTopic?: string;
+  consultationOther?: string;
   honey?: string;
   appointment?: SavedAppointment;
 };
@@ -41,7 +47,16 @@ export type BookingErrors = {
   time?: string;
   agreed?: string;
   consent?: string;
+  consultation?: string;
 };
+
+export function labeledBookingSelected(fields: BookingFields) {
+  return applyConsultationTopic(
+    fields.selected,
+    fields.consultationTopic ?? "",
+    fields.consultationOther ?? "",
+  );
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -80,6 +95,15 @@ export function validateBooking(fields: BookingFields): BookingErrors {
       "Please accept the Terms & Conditions and consent before sending your request.";
   }
 
+  const consultation = consultationTopicError(
+    fields.selected,
+    fields.consultationTopic ?? "",
+    fields.consultationOther ?? "",
+  );
+  if (consultation) {
+    errors.consultation = consultation;
+  }
+
   return errors;
 }
 
@@ -91,7 +115,8 @@ export function hasBookingErrors(errors: BookingErrors) {
       errors.date ||
       errors.time ||
       errors.agreed ||
-      errors.consent,
+      errors.consent ||
+      errors.consultation,
   );
 }
 
@@ -113,16 +138,20 @@ export function bookingTimeLabel(fields: BookingFields) {
 }
 
 export function appointmentLinkFor(fields: BookingFields) {
-  if (fields.appointment) return publicAppointmentUrl(fields.appointment);
-  return "";
+  if (!fields.appointment) return "";
+  return publicAppointmentUrl({
+    ...fields.appointment,
+    services: labeledBookingSelected(fields).map((item) => item.name),
+  });
 }
 
 export function buildRequestSummary(fields: BookingFields) {
   const appointmentLink = appointmentLinkFor(fields);
+  const selected = labeledBookingSelected(fields);
   return [
     `Hello ${SALON.name}, I would like to book:`,
-    fields.selected.length
-      ? fields.selected
+    selected.length
+      ? selected
           .map(
             (item) => `- ${item.name} (${item.price})${item.deposit ? ` — ${item.deposit}` : ""}`,
           )
@@ -146,7 +175,7 @@ export function buildRequestSummary(fields: BookingFields) {
 export function buildAutoresponse(fields: BookingFields) {
   return [
     `Thank you for requesting a time at ${SALON.name}.`,
-    `Service: ${selectedServicesLabel(fields.selected)}`,
+    `Service: ${selectedServicesLabel(labeledBookingSelected(fields))}`,
     `Date: ${bookingDateLabel(fields)}`,
     `Time: ${bookingTimeLabel(fields)} Eastern`,
     `Duration: ${bookingDurationMinutes(fields.selected)} min`,
@@ -174,7 +203,7 @@ export function buildFormSubmitPayload(fields: BookingFields) {
     Name: name,
     Phone: fields.phone.trim() || "—",
     Email: email || "—",
-    "Selected Services": selectedServicesLabel(fields.selected),
+    "Selected Services": selectedServicesLabel(labeledBookingSelected(fields)),
     Date: bookingDateLabel(fields),
     Time: `${bookingTimeLabel(fields)} Eastern`,
     Duration: `${bookingDurationMinutes(fields.selected)} min`,
@@ -294,6 +323,8 @@ export function serializeBookingFields(fields: BookingFields) {
     agreed: fields.agreed,
     consent: fields.consent,
     selected: fields.selected,
+    consultationTopic: fields.consultationTopic ?? "",
+    consultationOther: fields.consultationOther ?? "",
     honey: fields.honey ?? "",
     appointment: fields.appointment,
   };
@@ -361,6 +392,8 @@ export function parseBookingFields(input: unknown): BookingFields | null {
     agreed: value.agreed,
     consent: value.consent,
     selected,
+    consultationTopic: typeof value.consultationTopic === "string" ? value.consultationTopic : "",
+    consultationOther: typeof value.consultationOther === "string" ? value.consultationOther : "",
     honey: typeof value.honey === "string" ? value.honey : "",
     appointment,
   };
