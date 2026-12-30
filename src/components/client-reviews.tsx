@@ -5,15 +5,25 @@ import {
   FACEBOOK_RECOMMEND_SUMMARY,
   FACEBOOK_REVIEWS_URL,
   INITIAL_REVIEW_COUNT,
+  REVIEWS_SUBHEADING,
+  type ReviewSource,
 } from "@/data/reviews";
 
-function StarRow() {
+function StarRow({ stars }: { stars: number }) {
   return (
-    <p className="flex items-center gap-0.5 text-wine" aria-label="5 stars">
-      {Array.from({ length: 5 }, (_, index) => (
+    <p className="flex items-center gap-0.5 text-wine" aria-label={`${stars} stars`}>
+      {Array.from({ length: stars }, (_, index) => (
         <Star key={index} className="size-5 fill-current" aria-hidden />
       ))}
     </p>
+  );
+}
+
+function SourceBadge({ source }: { source: ReviewSource }) {
+  return (
+    <span className="inline-flex items-center rounded-full border border-line bg-bg px-2.5 py-1 text-sm font-medium text-ink">
+      {source}
+    </span>
   );
 }
 
@@ -27,11 +37,12 @@ export function ClientReviews() {
       className="scroll-mt-[calc(var(--site-header-h)+0.5rem)] border-t border-line/80 bg-paper/60"
     >
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-        <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Facebook recommendations</p>
+        <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Client reviews</p>
         <h2 className="mt-2 font-display text-3xl font-medium tracking-tight sm:text-4xl">
           What Our Clients Say
         </h2>
-        <p className="mt-3 text-lg leading-relaxed text-ink">{FACEBOOK_RECOMMEND_SUMMARY}</p>
+        <p className="mt-3 text-lg leading-relaxed text-ink">{REVIEWS_SUBHEADING}</p>
+        <p className="mt-2 text-lg leading-relaxed text-ink">{FACEBOOK_RECOMMEND_SUMMARY}</p>
         <a
           href={FACEBOOK_REVIEWS_URL}
           target="_blank"
@@ -44,10 +55,13 @@ export function ClientReviews() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((review) => (
             <li
-              key={`${review.name}-${review.date}`}
+              key={`${review.source}-${review.name}-${review.date}`}
               className="rounded-[1.3rem] border border-line bg-paper p-5 shadow-[0_8px_24px_rgba(36,24,22,0.04)]"
             >
-              <StarRow />
+              <div className="flex items-center justify-between gap-3">
+                <StarRow stars={review.stars} />
+                <SourceBadge source={review.source} />
+              </div>
               <blockquote className="mt-3 text-lg leading-relaxed text-ink">
                 “{review.quote}”
               </blockquote>
