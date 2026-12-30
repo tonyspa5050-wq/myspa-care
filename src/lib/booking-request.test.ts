@@ -89,6 +89,43 @@ describe("validateBooking", () => {
     });
     assert.equal(errors.email, "Please enter a valid email address.");
   });
+
+  it("requires a consultation topic when a general free consultation is selected", () => {
+    const errors = validateBooking({
+      ...base,
+      selected: [
+        {
+          id: "laser-consult",
+          name: "Free consultation for all new clients",
+          price: "Free",
+        },
+      ],
+    });
+    assert.equal(errors.consultation, "Please choose what your consultation is for.");
+    assert.equal(hasBookingErrors(errors), true);
+  });
+
+  it("requires Other consultation text and accepts a chosen topic", () => {
+    const selected = [
+      {
+        id: "laser-consult",
+        name: "Free consultation for all new clients",
+        price: "Free",
+      },
+    ];
+    assert.equal(
+      validateBooking({ ...base, selected, consultationTopic: "Other" }).consultation,
+      "Please tell us what your consultation is for.",
+    );
+    assert.deepEqual(
+      validateBooking({
+        ...base,
+        selected,
+        consultationTopic: "Skin Care & Facials",
+      }),
+      {},
+    );
+  });
 });
 
 describe("buildFormSubmitPayload", () => {
@@ -143,6 +180,32 @@ describe("buildFormSubmitPayload", () => {
     assert.equal(payload._replyto, undefined);
     assert.equal(payload._autoresponse, undefined);
     assert.equal(payload["Selected Services"], "None selected — please help me choose");
+  });
+
+  it("includes the consultation topic in Selected Services and the appointment link", () => {
+    const payload = buildFormSubmitPayload({
+      ...base,
+      selected: [
+        {
+          id: "laser-consult",
+          name: "Free consultation for all new clients",
+          price: "Free",
+        },
+      ],
+      consultationTopic: "Skin Care & Facials",
+      appointment: {
+        ...appointment,
+        services: ["Free consultation for all new clients"],
+        durationMinutes: 30,
+      },
+    });
+    assert.match(payload["Selected Services"], /Free consultation — Skin Care & Facials/);
+    const appointmentUrl = new URL(payload["Appointment Link"]);
+    assert.equal(
+      appointmentUrl.searchParams.get("services"),
+      "Free consultation — Skin Care & Facials",
+    );
+    assert.match(payload["Request Summary"], /Free consultation — Skin Care & Facials/);
   });
 });
 

@@ -35,10 +35,17 @@ import {
   BookingNetworkError,
   buildRequestSummary,
   hasBookingErrors,
+  labeledBookingSelected,
   submitBookingRequest,
   validateBooking,
   type BookingErrors,
 } from "@/lib/booking-request";
+import {
+  CONSULTATION_OTHER_MAX_LENGTH,
+  CONSULTATION_TOPICS,
+  defaultConsultationTopic,
+  needsConsultationTopic,
+} from "@/lib/consultation-topic";
 import { defaultBookingDate } from "@/lib/salon-time";
 
 export const Route = createFileRoute("/")({
@@ -64,6 +71,8 @@ function Home() {
   const [copied, setCopied] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [consultationTopic, setConsultationTopic] = useState("");
+  const [consultationOther, setConsultationOther] = useState("");
 
   const needle = query.trim().toLowerCase();
   const activeCategory = view !== "home" && view !== PRODUCTS_CATEGORY.id ? categoryById(view) : undefined;
@@ -112,14 +121,49 @@ function Home() {
   }
 
   function toggle(item: ServiceItem) {
-    setSelected((current) =>
-      current.some((entry) => entry.id === item.id)
-        ? current.filter((entry) => entry.id !== item.id)
-        : [...current, { id: item.id, name: item.name, price: item.price, deposit: item.deposit }],
-    );
+    const next = selected.some((entry) => entry.id === item.id)
+      ? selected.filter((entry) => entry.id !== item.id)
+      : [...selected, { id: item.id, name: item.name, price: item.price, deposit: item.deposit }];
+    setSelected(next);
+    if (!needsConsultationTopic(next)) {
+      setConsultationTopic("");
+      setConsultationOther("");
+    } else {
+      setConsultationTopic((topic) => topic || defaultConsultationTopic(next));
+    }
     setCopied(false);
     setTime("");
   }
+
+  const labeledSelected = useMemo(
+    () =>
+      labeledBookingSelected({
+        name,
+        phone,
+        email,
+        date,
+        time,
+        note,
+        agreed,
+        consent,
+        selected,
+        consultationTopic,
+        consultationOther,
+      }),
+    [
+      agreed,
+      consent,
+      consultationOther,
+      consultationTopic,
+      date,
+      email,
+      name,
+      note,
+      phone,
+      selected,
+      time,
+    ],
+  );
 
   const appointment = useMemo<SavedAppointment | undefined>(() => {
     if (!appointmentRef || !date || !time || !name.trim()) return undefined;
@@ -128,12 +172,12 @@ function Home() {
       name: name.trim(),
       date,
       time,
-      services: selected.map((item) => item.name),
+      services: labeledSelected.map((item) => item.name),
       durationMinutes: bookingDurationMinutes(selected),
       note: note.trim(),
       createdAt: "",
     };
-  }, [appointmentRef, date, time, name, note, selected]);
+  }, [appointmentRef, date, time, name, note, selected, labeledSelected]);
 
   const request = buildRequestSummary({
     name,
@@ -145,11 +189,19 @@ function Home() {
     agreed,
     consent,
     selected,
+    consultationTopic,
+    consultationOther,
     appointment,
   });
 
   async function copyRequest() {
     if (!agreed || !consent) return;
+    if (
+      needsConsultationTopic(selected) &&
+      (!consultationTopic || (consultationTopic === "Other" && !consultationOther.trim()))
+    ) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(request);
       setCopied(true);
@@ -314,6 +366,9 @@ function Home() {
             copied={copied}
             agreed={agreed}
             consent={consent}
+            consultationTopic={consultationTopic}
+            consultationOther={consultationOther}
+            labeledSelected={labeledSelected}
             request={request}
             appointment={appointment}
             appointmentRef={appointmentRef}
@@ -329,6 +384,8 @@ function Home() {
             onNote={setNote}
             onAgreed={setAgreed}
             onConsent={setConsent}
+            onConsultationTopic={setConsultationTopic}
+            onConsultationOther={setConsultationOther}
             onCopy={copyRequest}
             onResetCopied={() => setCopied(false)}
           />
@@ -658,6 +715,9 @@ function BookingPanel({
   copied,
   agreed,
   consent,
+  consultationTopic,
+  consultationOther,
+  labeledSelected,
   request,
   appointment,
   appointmentRef,
@@ -670,6 +730,8 @@ function BookingPanel({
   onNote,
   onAgreed,
   onConsent,
+  onConsultationTopic,
+  onConsultationOther,
   onCopy,
   onResetCopied,
 }: {
@@ -683,6 +745,9 @@ function BookingPanel({
   copied: boolean;
   agreed: boolean;
   consent: boolean;
+  consultationTopic: string;
+  consultationOther: string;
+  labeledSelected: SelectedService[];
   request: string;
   appointment?: SavedAppointment;
   appointmentRef: string;
@@ -695,6 +760,8 @@ function BookingPanel({
   onNote: (value: string) => void;
   onAgreed: (value: boolean) => void;
   onConsent: (value: boolean) => void;
+  onConsultationTopic: (value: string) => void;
+  onConsultationOther: (value: string) => void;
   onCopy: () => void;
   onResetCopied: () => void;
 }) {
@@ -731,7 +798,7 @@ function BookingPanel({
       name: name.trim(),
       date,
       time,
-      services: selected.map((item) => item.name),
+      services: labeledSelected.map((item) => item.name),
       durationMinutes: bookingDurationMinutes(selected),
       note: note.trim(),
       createdAt: new Date().toISOString(),
@@ -753,6 +820,8 @@ function BookingPanel({
       agreed,
       consent,
       selected,
+      consultationTopic,
+      consultationOther,
       honey,
       appointment: nextAppointment,
     };
@@ -845,7 +914,7 @@ function BookingPanel({
       <ZellePayQr />
       {selected.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2">
-          {selected.map((item) => (
+          {labeledSelected.map((item) => (
             <li key={item.id}>
               <button
                 type="button"
@@ -863,6 +932,69 @@ function BookingPanel({
           Open a category, tap a service to add it, then switch categories to add more.
         </p>
       )}
+
+      {needsConsultationTopic(selected) ? (
+        <fieldset
+          className={`mt-4 rounded-xl bg-bg p-4 ${errors.consultation ? "ring-1 ring-wine" : ""}`}
+        >
+          <legend className="px-1 text-sm font-medium text-ink">What is your consultation for?</legend>
+          <p className="mt-1 text-sm text-muted">Required so the salon knows what you want.</p>
+          <div className="mt-3 grid gap-2">
+            {CONSULTATION_TOPICS.map((topic) => {
+              const checked = consultationTopic === topic;
+              return (
+                <label
+                  key={topic}
+                  className={`flex min-h-12 items-center gap-3 rounded-xl border px-3 py-3 text-sm ${
+                    checked ? "border-wine bg-paper" : "border-line bg-paper"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="consultation-topic"
+                    value={topic}
+                    checked={checked}
+                    onChange={() => {
+                      onConsultationTopic(topic);
+                      onResetCopied();
+                      clearFieldError("consultation");
+                    }}
+                    className="size-5 shrink-0 accent-wine"
+                    aria-invalid={Boolean(errors.consultation)}
+                    aria-describedby={errors.consultation ? "consultation-topic-error" : undefined}
+                  />
+                  <span>{topic}</span>
+                </label>
+              );
+            })}
+          </div>
+          {consultationTopic === "Other" ? (
+            <label className="mt-3 block text-sm">
+              Tell us what it is for
+              <input
+                value={consultationOther}
+                onChange={(event) => {
+                  onConsultationOther(event.target.value);
+                  onResetCopied();
+                  clearFieldError("consultation");
+                }}
+                maxLength={CONSULTATION_OTHER_MAX_LENGTH}
+                className={`mt-1 w-full rounded-xl border bg-paper px-3 py-3 outline-none focus:border-wine ${
+                  errors.consultation ? "border-wine" : "border-line"
+                }`}
+                placeholder="For example, bridal makeup"
+                aria-invalid={Boolean(errors.consultation)}
+                aria-describedby={errors.consultation ? "consultation-topic-error" : undefined}
+              />
+            </label>
+          ) : null}
+          {errors.consultation ? (
+            <p id="consultation-topic-error" className="mt-2 text-sm text-wine" role="alert">
+              {errors.consultation}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
 
       <form className="relative mt-5" onSubmit={onSubmit} noValidate>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -1076,12 +1208,27 @@ function BookingPanel({
           <button
             type="button"
             onClick={onCopy}
-            disabled={!agreed || !consent || sending}
+            disabled={
+              !agreed ||
+              !consent ||
+              sending ||
+              Boolean(
+                needsConsultationTopic(selected) &&
+                  (!consultationTopic ||
+                    (consultationTopic === "Other" && !consultationOther.trim())),
+              )
+            }
             className="min-h-12 rounded-full border border-line px-5 disabled:opacity-40"
           >
             {copied ? "Copied" : "Copy my request"}
           </button>
-          {agreed && consent && !sending ? (
+          {agreed &&
+          consent &&
+          !sending &&
+          !(
+            needsConsultationTopic(selected) &&
+            (!consultationTopic || (consultationTopic === "Other" && !consultationOther.trim()))
+          ) ? (
             <a
               href={`sms:${SALON.phoneTel}?&body=${encodeURIComponent(request)}`}
               className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5"
