@@ -15,6 +15,7 @@ const homepage = readFileSync(new URL("../routes/index.tsx", import.meta.url), "
 const header = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
 const resultsPage = readFileSync(new URL("../routes/results.tsx", import.meta.url), "utf8");
 const emailSender = readFileSync(new URL("./skin-results/email.server.ts", import.meta.url), "utf8");
+const resendSender = readFileSync(new URL("./resend.server.ts", import.meta.url), "utf8");
 
 describe("skin results portal", () => {
   it("keeps the demo record fake and complete", () => {
@@ -62,17 +63,18 @@ describe("skin results portal", () => {
   });
 
   it("sends the code with Resend and does not fall back to sendm8", () => {
-    assert.match(emailSender, /https:\/\/api\.resend\.com\/emails/);
-    assert.match(emailSender, /RESEND_API_KEY/);
-    assert.match(emailSender, /CT Nails & Spa <info@myspa\.care>/);
+    assert.match(resendSender, /https:\/\/api\.resend\.com\/emails/);
+    assert.match(resendSender, /RESEND_API_KEY/);
+    assert.match(resendSender, /CT Nails & Spa <info@myspa\.care>/);
+    assert.match(emailSender, /sendClientEmail/);
     assert.doesNotMatch(emailSender, /results@myspa\.care/);
-    assert.doesNotMatch(emailSender, /reply_to/);
+    assert.doesNotMatch(resendSender, /reply_to/);
     assert.match(emailSender, /Your myspa\.care code/);
     assert.match(emailSender, /expires in 10 minutes/);
     assert.match(emailSender, /470-592-2011|SALON\.phoneDisplay/);
     assert.doesNotMatch(emailSender, /sendm8|FORMSUBMIT/);
     assert.match(emailSender, /console\.error\("Resend could not send the skin results email"/);
     assert.doesNotMatch(emailSender, /console\.error\([^)]*,\s*code/);
-    assert.doesNotMatch(emailSender, /console\.error\([^)]*,\s*key/);
+    assert.doesNotMatch(resendSender, /console\.error\([^)]*,\s*key/);
   });
 });

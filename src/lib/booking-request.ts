@@ -221,11 +221,9 @@ export function buildFormSubmitPayload(fields: BookingFields) {
   if (email) {
     payload._replyto = email;
     payload.email = email;
-    // FormSubmit does not send _autoresponse for AJAX posts or when captcha is off.
-    // _cc works with AJAX and sends the customer the same appointment record.
-    payload._cc = email;
+    // Client confirmation is sent separately with Resend from info@myspa.care.
+    // sendm8 ignores _autoresponse, and _cc only copies addresses verified on the salon account.
     payload["Customer Confirmation"] = buildAutoresponse(fields);
-    payload._autoresponse = buildAutoresponse(fields);
   }
 
   return payload;

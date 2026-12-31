@@ -5,6 +5,7 @@ import {
   validateBooking,
   hasBookingErrors,
 } from "@/lib/booking-request";
+import { sendBookingClientConfirmation } from "@/lib/client-mail.server";
 
 export const Route = createFileRoute("/api/booking")({
   server: {
@@ -36,6 +37,10 @@ export const Route = createFileRoute("/api/booking")({
           const result = await relayBookingRequest(fields);
           if (result.outcome !== "sent") {
             return Response.json({ ok: false, outcome: result.outcome }, { status: 502 });
+          }
+          const confirmation = await sendBookingClientConfirmation(fields);
+          if (!confirmation.ok) {
+            console.error("Booking client confirmation was not sent");
           }
           return Response.json({ ok: true, outcome: "sent" });
         } catch (error) {

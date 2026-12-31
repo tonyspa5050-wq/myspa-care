@@ -55,4 +55,4 @@ curl -X POST "https://www.myspa.care/api/results/admin" \
 
 A fake demo record for `demo@myspa.care` is created automatically for testing. Do not upload real client data into the repo.
 
-Code emails are sent with Resend from `CT Nails & Spa <info@myspa.care>`. The `myspa.care` domain must be verified in Resend before those emails can be delivered. Booking notices still use the existing sendm8 relay.
+Client emails are sent with Resend from `CT Nails & Spa <info@myspa.care>`: skin-results codes, CT Nails booking confirmations, and partner application confirmations. The `myspa.care` domain must be verified in Resend before those emails can be delivered. Salon notices for bookings, partner applications, and Chloe preview bookings still use the existing sendm8 relay to the salon inbox. Chloe preview bookings do not email the client.
