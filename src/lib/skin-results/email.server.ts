@@ -2,8 +2,7 @@ import { SALON } from "../../data/salon.ts";
 import { env } from "../env.server.ts";
 
 export const SKIN_RESULTS_EMAIL_SUBJECT = "Your myspa.care code";
-export const SKIN_RESULTS_EMAIL_FROM = "CT Nails & Spa <results@myspa.care>";
-export const SKIN_RESULTS_EMAIL_REPLY_TO = "info@myspa.care";
+export const SKIN_RESULTS_EMAIL_FROM = "CT Nails & Spa <info@myspa.care>";
 
 export function skinResultsEmailHtml(code: string) {
   return `<!doctype html>
@@ -46,7 +45,6 @@ export async function sendSkinResultsCode(email: string, code: string) {
       body: JSON.stringify({
         from: SKIN_RESULTS_EMAIL_FROM,
         to: [email],
-        reply_to: SKIN_RESULTS_EMAIL_REPLY_TO,
         subject: SKIN_RESULTS_EMAIL_SUBJECT,
         html: skinResultsEmailHtml(code),
         text: skinResultsEmailText(code),

@@ -13,7 +13,7 @@ Records stay in private Vercel Blob storage. They are not committed to this repo
 - `BLOB_READ_WRITE_TOKEN` — private Blob store token
 - `SKIN_RESULTS_ADMIN_SECRET` — bearer secret for uploads
 - `SKIN_RESULTS_SESSION_SECRET` — signs session cookies and hashes one-time codes
-- `RESEND_API_KEY` — sends the one-time code from `CT Nails & Spa <results@myspa.care>`
+- `RESEND_API_KEY` — sends the one-time code from `CT Nails & Spa <info@myspa.care>`
 
 ### Add or update one client record
 
@@ -55,4 +55,4 @@ curl -X POST "https://www.myspa.care/api/results/admin" \
 
 A fake demo record for `demo@myspa.care` is created automatically for testing. Do not upload real client data into the repo.
 
-Code emails are sent with Resend from `CT Nails & Spa <results@myspa.care>`, with Reply-To `info@myspa.care`. The `myspa.care` domain must be verified in Resend before those emails can be delivered. Booking notices still use the existing sendm8 relay.
+Code emails are sent with Resend from `CT Nails & Spa <info@myspa.care>`. The `myspa.care` domain must be verified in Resend before those emails can be delivered. Booking notices still use the existing sendm8 relay.

@@ -64,8 +64,9 @@ describe("skin results portal", () => {
   it("sends the code with Resend and does not fall back to sendm8", () => {
     assert.match(emailSender, /https:\/\/api\.resend\.com\/emails/);
     assert.match(emailSender, /RESEND_API_KEY/);
-    assert.match(emailSender, /CT Nails & Spa <results@myspa\.care>/);
-    assert.match(emailSender, /info@myspa\.care/);
+    assert.match(emailSender, /CT Nails & Spa <info@myspa\.care>/);
+    assert.doesNotMatch(emailSender, /results@myspa\.care/);
+    assert.doesNotMatch(emailSender, /reply_to/);
     assert.match(emailSender, /Your myspa\.care code/);
     assert.match(emailSender, /expires in 10 minutes/);
     assert.match(emailSender, /470-592-2011|SALON\.phoneDisplay/);
