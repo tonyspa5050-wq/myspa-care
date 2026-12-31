@@ -3,7 +3,7 @@ import { env } from "../env.server.ts";
 
 export const SESSION_COOKIE = "myspa_skin_session";
 export const CODE_TTL_MS = 10 * 60 * 1000;
-export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+export const SESSION_TTL_MS = 30 * 60 * 1000;
 export const MAX_CODE_TRIES = 5;
 
 export function sessionSecret() {

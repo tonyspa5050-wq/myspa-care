@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { sessionCookie } from "@/lib/skin-results/crypto.server";
+import { SESSION_TTL_MS, sessionCookie } from "@/lib/skin-results/crypto.server";
 import { verifySkinResultsCode } from "@/lib/skin-results/service.server";
 
 export const Route = createFileRoute("/api/results/verify")({
@@ -17,11 +17,19 @@ export const Route = createFileRoute("/api/results/verify")({
         const code = typeof value.code === "string" ? value.code : "";
         const result = await verifySkinResultsCode(email, code);
         if (!result.ok) {
-          return Response.json({ ok: false, message: result.message }, { status: 401 });
+          return Response.json(
+            { ok: false, message: result.message },
+            { status: 401, headers: { "Cache-Control": "no-store" } },
+          );
         }
         return Response.json(
           { ok: true, result: result.result },
-          { headers: { "Set-Cookie": sessionCookie(result.token, 60 * 60 * 24) } },
+          {
+            headers: {
+              "Cache-Control": "no-store",
+              "Set-Cookie": sessionCookie(result.token, SESSION_TTL_MS / 1000),
+            },
+          },
         );
       },
     },
