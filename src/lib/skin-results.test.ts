@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { readSession, signSession } from "./skin-results/crypto.server.ts";
 import { DEMO_SKIN_RESULT } from "./skin-results/demo.server.ts";
 import { parseSkinResultRecord, toPublicResult } from "./skin-results/record.ts";
 import {
@@ -24,6 +25,11 @@ describe("skin results portal", () => {
     }
     assert.equal(SKIN_RESULTS_PRODUCTS[0]?.price, "$36");
     assert.equal(SKIN_RESULTS_PRODUCTS.at(-1)?.price, "from $45");
+  });
+
+  it("keeps a signed session readable when the email contains a dot", () => {
+    const token = signSession("demo@myspa.care", Date.now() + 60_000);
+    assert.equal(readSession(token)?.email, "demo@myspa.care");
   });
 
   it("hides email and approval from the public result", () => {

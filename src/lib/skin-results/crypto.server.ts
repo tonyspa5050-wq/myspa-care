@@ -46,7 +46,8 @@ export function safeEqual(left: string, right: string) {
 }
 
 export function signSession(email: string, expiresAt: number) {
-  const payload = `${normalizeEmail(email)}.${expiresAt}`;
+  const encodedEmail = Buffer.from(normalizeEmail(email), "utf8").toString("base64url");
+  const payload = `${encodedEmail}.${expiresAt}`;
   const signature = createHmac("sha256", sessionSecret() || "skin-results-dev")
     .update(payload)
     .digest("hex");
@@ -57,13 +58,15 @@ export function readSession(token: string | undefined) {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 3) return null;
-  const [email, expiresRaw, signature] = parts;
+  const [encodedEmail, expiresRaw, signature] = parts;
   const expiresAt = Number(expiresRaw);
-  if (!email || !Number.isFinite(expiresAt) || expiresAt < Date.now()) return null;
+  if (!encodedEmail || !Number.isFinite(expiresAt) || expiresAt < Date.now()) return null;
   const expected = createHmac("sha256", sessionSecret() || "skin-results-dev")
-    .update(`${email}.${expiresAt}`)
+    .update(`${encodedEmail}.${expiresAt}`)
     .digest("hex");
   if (!safeEqual(signature, expected)) return null;
+  const email = Buffer.from(encodedEmail, "base64url").toString("utf8");
+  if (!email) return null;
   return { email, expiresAt };
 }
 
