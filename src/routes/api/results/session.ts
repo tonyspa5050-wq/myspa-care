@@ -6,8 +6,9 @@ export const Route = createFileRoute("/api/results/session")({
     handlers: {
       GET: async ({ request }) => {
         const result = await readSkinResultsSession(request);
-        if (!result) return Response.json({ ok: false });
-        return Response.json({ ok: true, result });
+        const headers = { "Cache-Control": "no-store" };
+        if (!result) return Response.json({ ok: false }, { headers });
+        return Response.json({ ok: true, result }, { headers });
       },
     },
   },

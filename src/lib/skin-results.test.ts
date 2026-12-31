@@ -1,8 +1,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { readSession, signSession } from "./skin-results/crypto.server.ts";
+import { SESSION_TTL_MS, readSession, signSession } from "./skin-results/crypto.server.ts";
 import { DEMO_SKIN_RESULT } from "./skin-results/demo.server.ts";
+import { skinResultsEmailSubject } from "./skin-results/email.server.ts";
+import { metricNote, OVERALL_SCORE_SCALE } from "./skin-results/metrics.ts";
+import { splitNoteLinks } from "./skin-results/notes.ts";
+import {
+  RESULTS_IDLE_MS,
+  RESULTS_IDLE_WARNING,
+  RESULTS_IDLE_WARNING_MS,
+  RESULTS_PRIVACY_REMINDER,
+} from "./skin-results/privacy.ts";
 import { parseSkinResultRecord, toPublicResult } from "./skin-results/record.ts";
 import {
   M6_METRICS,
@@ -16,6 +25,9 @@ const header = readFileSync(new URL("../components/site-header.tsx", import.meta
 const resultsPage = readFileSync(new URL("../routes/results.tsx", import.meta.url), "utf8");
 const emailSender = readFileSync(new URL("./skin-results/email.server.ts", import.meta.url), "utf8");
 const resendSender = readFileSync(new URL("./resend.server.ts", import.meta.url), "utf8");
+const sessionApi = readFileSync(new URL("../routes/api/results/session.ts", import.meta.url), "utf8");
+const verifyApi = readFileSync(new URL("../routes/api/results/verify.ts", import.meta.url), "utf8");
+const logoutApi = readFileSync(new URL("../routes/api/results/logout.ts", import.meta.url), "utf8");
 
 describe("skin results portal", () => {
   it("keeps the demo record fake and complete", () => {
@@ -69,6 +81,8 @@ describe("skin results portal", () => {
     assert.match(emailSender, /sendClientEmail/);
     assert.doesNotMatch(emailSender, /results@myspa\.care/);
     assert.doesNotMatch(resendSender, /reply_to/);
+    assert.equal(skinResultsEmailSubject("588181"), "Your myspa.care code: 588181");
+    assert.match(emailSender, /skinResultsEmailSubject\(code\)/);
     assert.match(emailSender, /Your myspa\.care code/);
     assert.match(emailSender, /expires in 10 minutes/);
     assert.match(emailSender, /470-592-2011|SALON\.phoneDisplay/);
@@ -76,5 +90,51 @@ describe("skin results portal", () => {
     assert.match(emailSender, /console\.error\("Resend could not send the skin results email"/);
     assert.doesNotMatch(emailSender, /console\.error\([^)]*,\s*code/);
     assert.doesNotMatch(resendSender, /console\.error\([^)]*,\s*key/);
+  });
+
+  it("explains the score scale and turns note URLs into links", () => {
+    assert.equal(
+      OVERALL_SCORE_SCALE,
+      "Higher scores mean healthier-looking skin. Lower scores show where your skin needs the most care.",
+    );
+    assert.match(metricNote("Pores", 39), /needs the most care/);
+    assert.doesNotMatch(metricNote("Pores", 39), /Poor|alarm|bad/i);
+    assert.match(metricNote("Texture", 70), /looks healthier/);
+    assert.deepEqual(splitNoteLinks("Shop: https://riman.com/myspa/ today."), [
+      { type: "text", value: "Shop: " },
+      { type: "link", value: "https://riman.com/myspa/" },
+      { type: "text", value: " today." },
+    ]);
+    assert.match(DEMO_SKIN_RESULT.notes, /https:\/\/riman\.com\/myspa\//);
+    assert.match(resultsPage, /Shop RIMAN products/);
+    assert.match(resultsPage, /step !== "results"/);
+  });
+
+  it("logs the client out for privacy and does not cache results", () => {
+    assert.equal(SESSION_TTL_MS, 30 * 60 * 1000);
+    assert.equal(RESULTS_IDLE_MS, 10 * 60 * 1000);
+    assert.equal(RESULTS_IDLE_WARNING_MS, 30 * 1000);
+    assert.equal(
+      RESULTS_PRIVACY_REMINDER,
+      "For your privacy, please tap Log out when you're done.",
+    );
+    assert.equal(RESULTS_IDLE_WARNING, "Still there? You'll be logged out for privacy.");
+    assert.match(resultsPage, /RESULTS_PRIVACY_REMINDER/);
+    assert.match(resultsPage, />\s*Log out\s*</);
+    assert.doesNotMatch(resultsPage, /Sign out/);
+    assert.match(resultsPage, /Keep viewing/);
+    assert.match(resultsPage, /history\.replaceState/);
+    assert.match(resultsPage, /mousemove/);
+    assert.match(resultsPage, /touchstart/);
+    assert.match(resultsPage, /scroll/);
+    assert.match(resultsPage, /keydown/);
+    assert.equal((resultsPage.match(/<SignOutBlock/g) ?? []).length, 3);
+    assert.match(resultsPage, /fixed inset-x-3 bottom-3/);
+    assert.match(sessionApi, /Cache-Control": "no-store"/);
+    assert.match(verifyApi, /Cache-Control": "no-store"/);
+    assert.match(verifyApi, /SESSION_TTL_MS \/ 1000/);
+    assert.doesNotMatch(verifyApi, /60 \* 60 \* 24/);
+    assert.match(logoutApi, /clearSessionCookie/);
+    assert.match(logoutApi, /Cache-Control": "no-store"/);
   });
 });

@@ -74,7 +74,14 @@ function recordKey(email: string) {
 
 export async function ensureDemoRecord() {
   const existing = await readKey(recordKey(DEMO_SKIN_RESULT.email));
-  if (existing) return;
+  if (existing) {
+    try {
+      const record = JSON.parse(existing) as SkinResultRecord;
+      if (record?.notes === DEMO_SKIN_RESULT.notes && record.email === DEMO_SKIN_RESULT.email) return;
+    } catch {
+      // Replace an unreadable demo record with the current fake test record.
+    }
+  }
   await writeKey(recordKey(DEMO_SKIN_RESULT.email), JSON.stringify(DEMO_SKIN_RESULT));
 }
 

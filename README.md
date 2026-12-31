@@ -4,7 +4,7 @@ Public site for CT Nails & Spa and mySpa.care.
 
 ## Your Skin Results
 
-Clients open `/results`, enter an email, and receive a 6-digit code if an approved record exists. The page always says: "If we have results for this email, a code is on its way."
+Clients open `/results`, enter an email, and receive a 6-digit code if an approved record exists. The page always says: "If we have results for this email, a code is on its way." The code email subject includes the code. A signed-in session lasts at most 30 minutes, and the page logs the client out after 10 minutes of no mouse, touch, scroll, or keyboard activity.
 
 Records stay in private Vercel Blob storage. They are not committed to this repo and are not publicly fetchable. Only records with `"approved": true` are shown.
 

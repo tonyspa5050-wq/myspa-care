@@ -1,7 +1,10 @@
 import { SALON } from "../../data/salon.ts";
 import { CLIENT_EMAIL_FROM, sendClientEmail } from "../resend.server.ts";
 
-export const SKIN_RESULTS_EMAIL_SUBJECT = "Your myspa.care code";
+export function skinResultsEmailSubject(code: string) {
+  return `Your myspa.care code: ${code}`;
+}
+
 export const SKIN_RESULTS_EMAIL_FROM = CLIENT_EMAIL_FROM;
 
 export function skinResultsEmailHtml(code: string) {
@@ -23,7 +26,7 @@ export function skinResultsEmailText(code: string) {
 export async function sendSkinResultsCode(email: string, code: string) {
   const result = await sendClientEmail({
     to: email,
-    subject: SKIN_RESULTS_EMAIL_SUBJECT,
+    subject: skinResultsEmailSubject(code),
     html: skinResultsEmailHtml(code),
     text: skinResultsEmailText(code),
   });

@@ -13,8 +13,15 @@ const NOTES: Record<M6MetricName, string> = {
   "UV Damage": "This reading shows sun-related change the scan picked up.",
 };
 
+export const OVERALL_SCORE_SCALE =
+  "Higher scores mean healthier-looking skin. Lower scores show where your skin needs the most care.";
+
 export function metricNote(name: M6MetricName, value: number) {
-  return `${NOTES[name]} The scan score is ${value}%.`;
+  const care =
+    value < 50
+      ? "A lower score means this area needs the most care."
+      : "A higher score means this area looks healthier.";
+  return `${NOTES[name]} The scan score is ${value}%. ${care}`;
 }
 
 export function clampPercent(value: unknown) {
