@@ -46,7 +46,13 @@ export async function requestSkinResultsCode(emailInput: string, ip: string) {
       expiresAt: Date.now() + CODE_TTL_MS,
       tries: 0,
     });
-    await sendSkinResultsCode(email, code);
+    const sent = await sendSkinResultsCode(email, code);
+    if (!sent.ok) {
+      return {
+        ok: false,
+        message: `The code email could not be sent. ${sent.error}`,
+      };
+    }
   }
 
   return { ok: true, message: SKIN_RESULTS_CODE_MESSAGE };

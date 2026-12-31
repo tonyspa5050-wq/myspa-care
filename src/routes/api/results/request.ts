@@ -16,7 +16,8 @@ export const Route = createFileRoute("/api/results/request")({
           : "";
         const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
         const result = await requestSkinResultsCode(email, ip);
-        return Response.json(result, { status: result.ok ? 200 : 429 });
+        const status = result.ok ? 200 : result.message.startsWith("Please wait") ? 429 : 502;
+        return Response.json(result, { status });
       },
     },
   },
