@@ -14,6 +14,7 @@ import { Route as AppointmentRouteImport } from './routes/appointment'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as PayRouteImport } from './routes/pay'
 import { Route as PayPrintRouteImport } from './routes/pay-print'
+import { Route as ResultsRouteImport } from './routes/results'
 import { Route as ApiAvailabilityRouteImport } from './routes/api/availability'
 import { Route as ApiBookingRouteImport } from './routes/api/booking'
 import { Route as ApiCalendarRouteImport } from './routes/api/calendar'
@@ -21,6 +22,11 @@ import { Route as ApiPartnerRouteImport } from './routes/api/partner'
 import { Route as ApiPartnerBookingRouteImport } from './routes/api/partner-booking'
 import { Route as PartnersIndexRouteImport } from './routes/partners/index'
 import { Route as PartnersTermsRouteImport } from './routes/partners/terms'
+import { Route as ApiResultsAdminRouteImport } from './routes/api/results/admin'
+import { Route as ApiResultsLogoutRouteImport } from './routes/api/results/logout'
+import { Route as ApiResultsRequestRouteImport } from './routes/api/results/request'
+import { Route as ApiResultsSessionRouteImport } from './routes/api/results/session'
+import { Route as ApiResultsVerifyRouteImport } from './routes/api/results/verify'
 import { Route as PreviewChloeNailsSpaIndexRouteImport } from './routes/preview/chloe-nails-spa/index'
 import { Route as PreviewChloeNailsSpaBookRouteImport } from './routes/preview/chloe-nails-spa/book'
 
@@ -47,6 +53,11 @@ const PayRoute = PayRouteImport.update({
 const PayPrintRoute = PayPrintRouteImport.update({
   id: '/pay-print',
   path: '/pay-print',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultsRoute = ResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAvailabilityRoute = ApiAvailabilityRouteImport.update({
@@ -84,6 +95,31 @@ const PartnersTermsRoute = PartnersTermsRouteImport.update({
   path: '/partners/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiResultsAdminRoute = ApiResultsAdminRouteImport.update({
+  id: '/api/results/admin',
+  path: '/api/results/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResultsLogoutRoute = ApiResultsLogoutRouteImport.update({
+  id: '/api/results/logout',
+  path: '/api/results/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResultsRequestRoute = ApiResultsRequestRouteImport.update({
+  id: '/api/results/request',
+  path: '/api/results/request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResultsSessionRoute = ApiResultsSessionRouteImport.update({
+  id: '/api/results/session',
+  path: '/api/results/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResultsVerifyRoute = ApiResultsVerifyRouteImport.update({
+  id: '/api/results/verify',
+  path: '/api/results/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PreviewChloeNailsSpaIndexRoute =
   PreviewChloeNailsSpaIndexRouteImport.update({
     id: '/preview/chloe-nails-spa/',
@@ -103,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/pay': typeof PayRoute
   '/pay-print': typeof PayPrintRoute
+  '/results': typeof ResultsRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
@@ -110,6 +147,11 @@ export interface FileRoutesByFullPath {
   '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners/': typeof PartnersIndexRoute
+  '/api/results/admin': typeof ApiResultsAdminRoute
+  '/api/results/logout': typeof ApiResultsLogoutRoute
+  '/api/results/request': typeof ApiResultsRequestRoute
+  '/api/results/session': typeof ApiResultsSessionRoute
+  '/api/results/verify': typeof ApiResultsVerifyRoute
   '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
   '/preview/chloe-nails-spa/': typeof PreviewChloeNailsSpaIndexRoute
 }
@@ -119,6 +161,7 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/pay': typeof PayRoute
   '/pay-print': typeof PayPrintRoute
+  '/results': typeof ResultsRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
@@ -126,6 +169,11 @@ export interface FileRoutesByTo {
   '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners': typeof PartnersIndexRoute
+  '/api/results/admin': typeof ApiResultsAdminRoute
+  '/api/results/logout': typeof ApiResultsLogoutRoute
+  '/api/results/request': typeof ApiResultsRequestRoute
+  '/api/results/session': typeof ApiResultsSessionRoute
+  '/api/results/verify': typeof ApiResultsVerifyRoute
   '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
   '/preview/chloe-nails-spa': typeof PreviewChloeNailsSpaIndexRoute
 }
@@ -136,6 +184,7 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/pay': typeof PayRoute
   '/pay-print': typeof PayPrintRoute
+  '/results': typeof ResultsRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
@@ -143,6 +192,11 @@ export interface FileRoutesById {
   '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/partners/terms': typeof PartnersTermsRoute
   '/partners/': typeof PartnersIndexRoute
+  '/api/results/admin': typeof ApiResultsAdminRoute
+  '/api/results/logout': typeof ApiResultsLogoutRoute
+  '/api/results/request': typeof ApiResultsRequestRoute
+  '/api/results/session': typeof ApiResultsSessionRoute
+  '/api/results/verify': typeof ApiResultsVerifyRoute
   '/preview/chloe-nails-spa/book': typeof PreviewChloeNailsSpaBookRoute
   '/preview/chloe-nails-spa/': typeof PreviewChloeNailsSpaIndexRoute
 }
@@ -154,6 +208,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/pay'
     | '/pay-print'
+    | '/results'
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
@@ -161,6 +216,11 @@ export interface FileRouteTypes {
     | '/api/partner-booking'
     | '/partners/terms'
     | '/partners/'
+    | '/api/results/admin'
+    | '/api/results/logout'
+    | '/api/results/request'
+    | '/api/results/session'
+    | '/api/results/verify'
     | '/preview/chloe-nails-spa/book'
     | '/preview/chloe-nails-spa/'
   fileRoutesByTo: FileRoutesByTo
@@ -170,6 +230,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/pay'
     | '/pay-print'
+    | '/results'
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
@@ -177,6 +238,11 @@ export interface FileRouteTypes {
     | '/api/partner-booking'
     | '/partners/terms'
     | '/partners'
+    | '/api/results/admin'
+    | '/api/results/logout'
+    | '/api/results/request'
+    | '/api/results/session'
+    | '/api/results/verify'
     | '/preview/chloe-nails-spa/book'
     | '/preview/chloe-nails-spa'
   id:
@@ -186,6 +252,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/pay'
     | '/pay-print'
+    | '/results'
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
@@ -193,6 +260,11 @@ export interface FileRouteTypes {
     | '/api/partner-booking'
     | '/partners/terms'
     | '/partners/'
+    | '/api/results/admin'
+    | '/api/results/logout'
+    | '/api/results/request'
+    | '/api/results/session'
+    | '/api/results/verify'
     | '/preview/chloe-nails-spa/book'
     | '/preview/chloe-nails-spa/'
   fileRoutesById: FileRoutesById
@@ -203,6 +275,7 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   PayRoute: typeof PayRoute
   PayPrintRoute: typeof PayPrintRoute
+  ResultsRoute: typeof ResultsRoute
   ApiAvailabilityRoute: typeof ApiAvailabilityRoute
   ApiBookingRoute: typeof ApiBookingRoute
   ApiCalendarRoute: typeof ApiCalendarRoute
@@ -210,6 +283,11 @@ export interface RootRouteChildren {
   ApiPartnerBookingRoute: typeof ApiPartnerBookingRoute
   PartnersTermsRoute: typeof PartnersTermsRoute
   PartnersIndexRoute: typeof PartnersIndexRoute
+  ApiResultsAdminRoute: typeof ApiResultsAdminRoute
+  ApiResultsLogoutRoute: typeof ApiResultsLogoutRoute
+  ApiResultsRequestRoute: typeof ApiResultsRequestRoute
+  ApiResultsSessionRoute: typeof ApiResultsSessionRoute
+  ApiResultsVerifyRoute: typeof ApiResultsVerifyRoute
   PreviewChloeNailsSpaBookRoute: typeof PreviewChloeNailsSpaBookRoute
   PreviewChloeNailsSpaIndexRoute: typeof PreviewChloeNailsSpaIndexRoute
 }
@@ -249,6 +327,13 @@ declare module '@tanstack/react-router' {
       path: '/pay-print'
       fullPath: '/pay-print'
       preLoaderRoute: typeof PayPrintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/results': {
+      id: '/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/availability': {
@@ -300,6 +385,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PartnersTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/results/admin': {
+      id: '/api/results/admin'
+      path: '/api/results/admin'
+      fullPath: '/api/results/admin'
+      preLoaderRoute: typeof ApiResultsAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/results/logout': {
+      id: '/api/results/logout'
+      path: '/api/results/logout'
+      fullPath: '/api/results/logout'
+      preLoaderRoute: typeof ApiResultsLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/results/request': {
+      id: '/api/results/request'
+      path: '/api/results/request'
+      fullPath: '/api/results/request'
+      preLoaderRoute: typeof ApiResultsRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/results/session': {
+      id: '/api/results/session'
+      path: '/api/results/session'
+      fullPath: '/api/results/session'
+      preLoaderRoute: typeof ApiResultsSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/results/verify': {
+      id: '/api/results/verify'
+      path: '/api/results/verify'
+      fullPath: '/api/results/verify'
+      preLoaderRoute: typeof ApiResultsVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/preview/chloe-nails-spa/': {
       id: '/preview/chloe-nails-spa/'
       path: '/preview/chloe-nails-spa'
@@ -323,6 +443,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   PayRoute: PayRoute,
   PayPrintRoute: PayPrintRoute,
+  ResultsRoute: ResultsRoute,
   ApiAvailabilityRoute: ApiAvailabilityRoute,
   ApiBookingRoute: ApiBookingRoute,
   ApiCalendarRoute: ApiCalendarRoute,
@@ -330,6 +451,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPartnerBookingRoute: ApiPartnerBookingRoute,
   PartnersTermsRoute: PartnersTermsRoute,
   PartnersIndexRoute: PartnersIndexRoute,
+  ApiResultsAdminRoute: ApiResultsAdminRoute,
+  ApiResultsLogoutRoute: ApiResultsLogoutRoute,
+  ApiResultsRequestRoute: ApiResultsRequestRoute,
+  ApiResultsSessionRoute: ApiResultsSessionRoute,
+  ApiResultsVerifyRoute: ApiResultsVerifyRoute,
   PreviewChloeNailsSpaBookRoute: PreviewChloeNailsSpaBookRoute,
   PreviewChloeNailsSpaIndexRoute: PreviewChloeNailsSpaIndexRoute,
 }

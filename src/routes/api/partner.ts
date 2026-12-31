@@ -5,6 +5,7 @@ import {
   relayPartnerRequest,
   validatePartner,
 } from "@/lib/partner-request";
+import { sendPartnerApplicationConfirmation } from "@/lib/client-mail.server";
 
 export const Route = createFileRoute("/api/partner")({
   server: {
@@ -39,6 +40,10 @@ export const Route = createFileRoute("/api/partner")({
           const result = await relayPartnerRequest(fields);
           if (result.outcome !== "sent") {
             return Response.json({ ok: false, outcome: result.outcome }, { status: 502 });
+          }
+          const confirmation = await sendPartnerApplicationConfirmation(fields);
+          if (!confirmation.ok) {
+            console.error("Partner application confirmation was not sent");
           }
           return Response.json({ ok: true, outcome: "sent" });
         } catch (error) {

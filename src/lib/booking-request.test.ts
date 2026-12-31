@@ -5,6 +5,7 @@ import {
   BOOKING_SUBMIT_TIMEOUT_MS,
   BookingNetworkError,
   FORMSUBMIT_ENDPOINT,
+  buildAutoresponse,
   buildFormSubmitPayload,
   buildRequestSummary,
   hasBookingErrors,
@@ -129,11 +130,13 @@ describe("validateBooking", () => {
 });
 
 describe("buildFormSubmitPayload", () => {
-  it("builds a service-request payload with reply-to and autoresponse when email is present", () => {
-    const payload = buildFormSubmitPayload({
+  it("builds a service-request payload with reply-to and keeps the client copy off sendm8", () => {
+    const fields = {
       ...base,
       email: "maya@example.com",
-    });
+    };
+    const payload = buildFormSubmitPayload(fields);
+    const confirmation = buildAutoresponse(fields);
     assert.equal(payload._subject, "CT Nails & Spa — New Service Request from Maya Chen");
     assert.equal(payload._template, "table");
     assert.equal(payload._captcha, "false");
@@ -149,18 +152,19 @@ describe("buildFormSubmitPayload", () => {
     assert.match(payload["Appointment Link"], /^https:\/\/myspa\.care\/appointment\?/);
     assert.match(payload["Appointment Link"], /date=2026-12-28/);
     assert.match(payload["Appointment Link"], /time=10%3A00/);
-    assert.match(payload._autoresponse, /10:00 AM/);
-    assert.match(payload._autoresponse, /myspa\.care\/appointment/);
-    assert.match(payload._autoresponse, /775 Veterans Pkwy/);
-    assert.match(payload._autoresponse, /470-592-2011/);
-    assert.match(payload._autoresponse, /https:\/\/www\.myspa\.care\/pay/);
+    assert.match(confirmation, /10:00 AM/);
+    assert.match(confirmation, /myspa\.care\/appointment/);
+    assert.match(confirmation, /775 Veterans Pkwy/);
+    assert.match(confirmation, /470-592-2011/);
+    assert.match(confirmation, /https:\/\/www\.myspa\.care\/pay/);
     assert.match(
-      payload._autoresponse,
+      confirmation,
       /No deposit is required for nail services or services \$100 and under/,
     );
-    assert.match(payload._autoresponse, /high-priced service over \$100/);
-    assert.equal(payload._cc, "maya@example.com");
-    assert.equal(payload["Customer Confirmation"], payload._autoresponse);
+    assert.match(confirmation, /high-priced service over \$100/);
+    assert.equal(payload._cc, undefined);
+    assert.equal(payload._autoresponse, undefined);
+    assert.equal(payload["Customer Confirmation"], confirmation);
     assert.equal(payload["Salon Phone"], "470-592-2011");
     assert.match(payload["Deposit Reminder"], /No deposit is required for nail services/);
     assert.match(payload["Deposit Reminder"], /taken off the bill on the day of service/);

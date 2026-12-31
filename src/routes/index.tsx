@@ -525,7 +525,17 @@ function CategoryServices({
       <h2 className="mt-2 font-display text-4xl font-medium tracking-tight">{category.title}</h2>
       <p className="mt-2 max-w-2xl text-muted">{category.summary}</p>
       {category.id === "laser" ? <LaserHairNotice /> : null}
-      {category.id === "skincare" ? <ShopRimanNote className="mt-4" /> : null}
+      {category.id === "skincare" ? (
+        <>
+          <ShopRimanNote className="mt-4" />
+          <Link
+            to="/results"
+            className="mt-4 inline-flex min-h-12 items-center rounded-full bg-wine px-5 text-base font-medium text-on-wine"
+          >
+            Your Skin Results
+          </Link>
+        </>
+      ) : null}
 
       {category.highlight ? (
         <aside className="mt-6 rounded-[1.4rem] bg-wine-soft p-5 ring-1 ring-wine/10 sm:p-6">

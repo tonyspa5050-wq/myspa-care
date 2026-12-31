@@ -189,6 +189,17 @@ export function partnerSubject(businessName: string) {
   return `${PARTNER_BRAND} — New Partner Sign-up from ${businessName.trim() || "Partner"}`;
 }
 
+export function buildPartnerAutoresponse() {
+  return [
+    `Thank you for applying to the ${PARTNER_BRAND} partner program.`,
+    "We received your partner application and will contact you soon.",
+    PARTNERSHIP_FEE_LABEL,
+    PARTNERSHIP_FEE_NOTE,
+    PARTNERSHIP_NO_CHARGE,
+    PARTNERSHIP_ZELLE_PAYMENT,
+  ].join("\n");
+}
+
 export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
   const email = fields.email.trim();
   const payload: Record<string, string> = {
@@ -225,14 +236,6 @@ export function buildPartnerFormSubmitPayload(fields: PartnerFields) {
   if (email) {
     payload._replyto = email;
     payload.email = email;
-    payload._autoresponse = [
-      `Thank you for applying to the ${PARTNER_BRAND} partner program.`,
-      "We received your partner application and will contact you soon.",
-      PARTNERSHIP_FEE_LABEL,
-      PARTNERSHIP_FEE_NOTE,
-      PARTNERSHIP_NO_CHARGE,
-      PARTNERSHIP_ZELLE_PAYMENT,
-    ].join("\n");
   }
 
   return payload;

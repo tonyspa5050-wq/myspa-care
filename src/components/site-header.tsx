@@ -207,6 +207,13 @@ export function SiteHeader({
                 Reviews
               </a>
               <Link
+                to="/results"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
+                onClick={() => setMenuOpen(false)}
+              >
+                Your Skin Results
+              </Link>
+              <Link
                 to="/calendar"
                 className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm"
                 onClick={() => setMenuOpen(false)}
@@ -302,6 +309,16 @@ function HeaderCategoryNav({
         >
           Reviews
         </a>
+        <Link
+          to="/results"
+          className={`category-nav-link shrink-0 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-sm ${
+            overlay
+              ? "border border-white/25 bg-white/10 text-[#fffaf6] hover:bg-white/20"
+              : "border border-line bg-paper text-ink hover:border-wine/40"
+          }`}
+        >
+          Your Skin Results
+        </Link>
       </div>
     </nav>
   );

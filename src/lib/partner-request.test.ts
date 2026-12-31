@@ -10,6 +10,7 @@ import { FORMSUBMIT_ENDPOINT } from "./booking-request.ts";
 import {
   PARTNER_SUBMIT_TIMEOUT_MS,
   PartnerNetworkError,
+  buildPartnerAutoresponse,
   buildPartnerFormSubmitPayload,
   hasPartnerErrors,
   parsePartnerFields,
@@ -144,14 +145,16 @@ describe("buildPartnerFormSubmitPayload", () => {
     assert.match(payload["Partnership Fee"], /does not charge a card/);
     assert.match(payload["Partnership Fee"], /paid in full by Zelle to tonyspa5050@gmail.com/);
     assert.match(payload["Partnership Fee"], /No partial payments/);
-    assert.match(payload._autoresponse, /paid in full by Zelle to tonyspa5050@gmail.com/);
-    assert.match(payload._autoresponse, /before the partnership is activated/);
+    const confirmation = buildPartnerAutoresponse();
+    assert.equal(payload._autoresponse, undefined);
+    assert.match(confirmation, /paid in full by Zelle to tonyspa5050@gmail.com/);
+    assert.match(confirmation, /before the partnership is activated/);
     assert.match(payload["Partnership Terms"], /\$12\/month or \$120\/year PER LOCATION/);
     assert.doesNotMatch(JSON.stringify(payload), /TBA|to be announced/i);
-    assert.match(payload._autoresponse, /Founding Partner rate: \$12\/month per location/);
+    assert.match(confirmation, /Founding Partner rate: \$12\/month per location/);
     assert.equal(payload._replyto, "alex@example.com");
     assert.doesNotMatch(JSON.stringify(payload), /CT Nails/);
-    assert.match(payload._autoresponse, /mySpa\.care partner program/);
+    assert.match(confirmation, /mySpa\.care partner program/);
   });
 });
 
