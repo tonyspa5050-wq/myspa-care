@@ -22,6 +22,7 @@ function OwnerCalendarPage() {
   const [status, setStatus] = useState<"loading" | "ready" | "signed-out" | "error">("loading");
   const [appointments, setAppointments] = useState<OwnerAppointment[]>([]);
   const [pending, setPending] = useState<OwnerAppointment | null>(null);
+  const [markDone, setMarkDone] = useState<OwnerAppointment | null>(null);
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState("");
   const signedIn = status === "ready" || status === "loading" || status === "error";
@@ -47,6 +48,29 @@ function OwnerCalendarPage() {
   useEffect(() => {
     void load().catch(() => setStatus("error"));
   }, []);
+
+  async function confirmMarkDone() {
+    if (!markDone) return;
+    setBusyId(markDone.id);
+    setMessage("");
+    try {
+      const response = await fetch("/api/owner/mark-done", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: markDone.id }),
+      });
+      const data = (await response.json()) as { ok?: boolean; message?: string };
+      setMessage(
+        data.message || (response.ok ? "Marked completed. No email sent." : "That visit could not be marked completed."),
+      );
+      setMarkDone(null);
+      await load();
+    } catch {
+      setMessage("That visit could not be marked completed just now.");
+    } finally {
+      setBusyId("");
+    }
+  }
 
   async function confirmCloseOut() {
     if (!pending) return;
@@ -109,7 +133,12 @@ function OwnerCalendarPage() {
       {status === "ready" ? (
         <ol className="mt-6 grid gap-4">
           {appointments.map((appointment) => (
-            <li key={appointment.id} className="rounded-[1.5rem] bg-paper p-5 ring-1 ring-line">
+            <li
+              key={appointment.id}
+              className={`rounded-[1.5rem] bg-paper p-5 ring-1 ring-line ${
+                appointment.closedOut ? "opacity-60 grayscale" : ""
+              }`}
+            >
               <p className="text-sm font-medium tracking-[0.14em] text-wine uppercase">
                 {appointment.date}
               </p>
@@ -118,20 +147,32 @@ function OwnerCalendarPage() {
                 {appointment.time} Eastern · {appointment.service}
               </p>
               {appointment.closedOut ? (
-                <p className="mt-4 text-lg font-medium">✓ Closed out — thank-you sent</p>
-              ) : appointment.emailBlocked ? (
-                <p className="mt-4 text-lg">This visit is not emailed.</p>
-              ) : !appointment.hasEmail ? (
-                <p className="mt-4 text-lg">No email on file</p>
+                <p className="mt-4 text-lg font-medium">Completed ✓</p>
               ) : (
-                <button
-                  type="button"
-                  disabled={busyId === appointment.id}
-                  onClick={() => setPending(appointment)}
-                  className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-full bg-wine px-5 text-lg font-medium text-on-wine disabled:opacity-40"
-                >
-                  Close out
-                </button>
+                <div className="mt-4 grid gap-3">
+                  {appointment.emailBlocked ? (
+                    <p className="text-lg">This visit is not emailed.</p>
+                  ) : !appointment.hasEmail ? (
+                    <p className="text-lg">No email on file</p>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busyId === appointment.id}
+                      onClick={() => setPending(appointment)}
+                      className="inline-flex min-h-14 w-full items-center justify-center rounded-full bg-wine px-5 text-lg font-medium text-on-wine disabled:opacity-40"
+                    >
+                      Close out
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busyId === appointment.id}
+                    onClick={() => setMarkDone(appointment)}
+                    className="inline-flex min-h-14 w-full items-center justify-center rounded-full border border-line bg-paper px-5 text-lg font-medium disabled:opacity-40"
+                  >
+                    Mark done (no email)
+                  </button>
+                </div>
               )}
             </li>
           ))}
@@ -142,6 +183,32 @@ function OwnerCalendarPage() {
         <div className="mt-8 grid gap-3">
           <OwnerHomeLink />
           <OwnerLogOutButton onLogOut={logOut} />
+        </div>
+      ) : null}
+
+      {markDone ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center">
+          <div className="w-full max-w-md rounded-[1.5rem] bg-paper p-5 ring-1 ring-line">
+            <p className="font-display text-3xl font-medium">
+              Mark {markDone.firstName} done without sending an email?
+            </p>
+            <div className="mt-5 grid gap-3">
+              <button
+                type="button"
+                onClick={() => void confirmMarkDone()}
+                className="inline-flex min-h-14 items-center justify-center rounded-full bg-wine px-5 text-lg font-medium text-on-wine"
+              >
+                Mark done
+              </button>
+              <button
+                type="button"
+                onClick={() => setMarkDone(null)}
+                className="inline-flex min-h-14 items-center justify-center rounded-full border border-line px-5 text-lg"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
 

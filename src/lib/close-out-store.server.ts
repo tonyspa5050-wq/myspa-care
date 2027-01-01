@@ -10,6 +10,7 @@ export type CloseOutRecord = {
   appointmentDate: string;
   closedOutAt: string;
   status: "sending" | "sent";
+  source?: string;
 };
 
 const memory = new Map<string, string>();
@@ -32,9 +33,11 @@ function dayKey(date: string, eventId: string) {
 
 async function readKey(key: string) {
   if (blobEnabled()) {
-    const { get } = await import("@vercel/blob");
+    const { get, head } = await import("@vercel/blob");
     try {
-      const result = await get(key, { access: "private", useCache: false });
+      const info = await head(key);
+      if (!info?.url) return null;
+      const result = await get(info.url, { access: "private", useCache: false });
       if (!result || result.statusCode !== 200 || !result.stream) return null;
       return await new Response(result.stream).text();
     } catch {
@@ -93,7 +96,8 @@ function parseRecord(raw: string | null) {
   if (!raw) return null;
   try {
     const record = JSON.parse(raw) as CloseOutRecord;
-    if (!record?.eventId || !record.email || !record.appointmentDate) return null;
+    if (!record?.eventId || !record.appointmentDate) return null;
+    if (typeof record.email !== "string") record.email = "";
     return record;
   } catch {
     return null;

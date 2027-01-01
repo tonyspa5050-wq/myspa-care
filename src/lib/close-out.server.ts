@@ -90,6 +90,39 @@ export async function closeOutAppointment(uid: string, now = new Date()) {
     return { ok: false as const, message: "The thank-you email could not be sent." };
   }
 
-  await saveCloseOut({ ...pending, status: "sent", closedOutAt: new Date().toISOString() });
+  await saveCloseOut({
+    ...pending,
+    status: "sent",
+    closedOutAt: new Date().toISOString(),
+    source: "owner close-out",
+  });
   return { ok: true as const, alreadySent: false, message: "Thank-you sent." };
+}
+
+export async function markAppointmentDone(uid: string, now = new Date()) {
+  const icalUrl = salonIcalUrl();
+  if (!icalUrl) return { ok: false as const, message: "The calendar is not connected." };
+
+  const text = await fetchIcalText(icalUrl);
+  const event = findOwnerEvent(text, uid);
+  if (!event?.start) return { ok: false as const, message: "That appointment could not be found." };
+
+  const existing = await readCloseOut(uid);
+  if (existing?.status === "sent" || existing?.status === "sending") {
+    return { ok: true as const, alreadySent: true, message: "Already marked completed." };
+  }
+
+  const split = splitAppointmentSummary(stripCloseOutPrefix(event.summary));
+  const email = clientEmailFromEvent(event.description, event.attendees);
+  await saveCloseOut({
+    eventId: uid,
+    email,
+    firstName: firstNameFrom(split.clientName),
+    service: split.service,
+    appointmentDate: appointmentDate(event.start),
+    closedOutAt: now.toISOString(),
+    status: "sent",
+    source: "owner mark done",
+  });
+  return { ok: true as const, alreadySent: false, message: "Marked completed. No email sent." };
 }

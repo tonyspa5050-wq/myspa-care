@@ -15,10 +15,13 @@ export const DEFAULT_SCHEDULED_SERVICE = "Scheduled visit";
 export const DEFAULT_CLIENT_NAME = "Booked";
 
 export type PublicAppointment = {
+  id: string;
   clientName: string;
   date: string;
   time: string;
   service: string;
+  completed: boolean;
+  isoDate: string;
 };
 
 const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
@@ -86,10 +89,13 @@ export function upcomingAppointmentsFromIcs(
       const split = splitAppointmentSummary(occurrence.summary.replace(/^✓\s*/, ""));
       return {
         appointment: {
+          id: occurrence.uid,
           clientName: split.clientName,
           date: when.date,
           time: when.time,
           service: split.service,
+          completed: occurrence.summary.startsWith("✓"),
+          isoDate: when.isoDate,
         } satisfies PublicAppointment,
         sortKey: when.sortKey,
         startMs: occurrence.start.getTime(),
@@ -99,6 +105,14 @@ export function upcomingAppointmentsFromIcs(
     .map((entry) => entry.appointment);
 }
 
+export type PublicCalendarAppointment = {
+  clientName: string;
+  date: string;
+  time: string;
+  service: string;
+  completed: boolean;
+};
+
 export function publicCalendarPayload(appointments: PublicAppointment[]) {
   return {
     calendarConnected: true as const,
@@ -107,6 +121,7 @@ export function publicCalendarPayload(appointments: PublicAppointment[]) {
       date: appointment.date,
       time: appointment.time,
       service: appointment.service,
+      completed: Boolean(appointment.completed),
     })),
   };
 }

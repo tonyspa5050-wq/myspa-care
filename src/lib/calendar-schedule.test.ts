@@ -164,7 +164,13 @@ describe("upcomingAppointmentsFromIcs", () => {
     const json = JSON.stringify(payload);
 
     for (const appointment of payload.appointments) {
-      assert.deepEqual(Object.keys(appointment).sort(), ["clientName", "date", "service", "time"]);
+      assert.deepEqual(Object.keys(appointment).sort(), [
+        "clientName",
+        "completed",
+        "date",
+        "service",
+        "time",
+      ]);
     }
 
     assert.equal(json.includes("DESCRIPTION"), false);

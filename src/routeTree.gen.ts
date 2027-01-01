@@ -30,6 +30,7 @@ import { Route as ApiOwnerCloseOutRouteImport } from './routes/api/owner/close-o
 import { Route as ApiOwnerCodeRouteImport } from './routes/api/owner/code'
 import { Route as ApiOwnerLoginRouteImport } from './routes/api/owner/login'
 import { Route as ApiOwnerLogoutRouteImport } from './routes/api/owner/logout'
+import { Route as ApiOwnerMarkDoneRouteImport } from './routes/api/owner/mark-done'
 import { Route as ApiOwnerSessionRouteImport } from './routes/api/owner/session'
 import { Route as ApiResultsAdminRouteImport } from './routes/api/results/admin'
 import { Route as ApiResultsLogoutRouteImport } from './routes/api/results/logout'
@@ -144,6 +145,11 @@ const ApiOwnerLogoutRoute = ApiOwnerLogoutRouteImport.update({
   path: '/api/owner/logout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOwnerMarkDoneRoute = ApiOwnerMarkDoneRouteImport.update({
+  id: '/api/owner/mark-done',
+  path: '/api/owner/mark-done',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOwnerSessionRoute = ApiOwnerSessionRouteImport.update({
   id: '/api/owner/session',
   path: '/api/owner/session',
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/api/owner/code': typeof ApiOwnerCodeRoute
   '/api/owner/login': typeof ApiOwnerLoginRoute
   '/api/owner/logout': typeof ApiOwnerLogoutRoute
+  '/api/owner/mark-done': typeof ApiOwnerMarkDoneRoute
   '/api/owner/session': typeof ApiOwnerSessionRoute
   '/api/results/admin': typeof ApiResultsAdminRoute
   '/api/results/logout': typeof ApiResultsLogoutRoute
@@ -240,6 +247,7 @@ export interface FileRoutesByTo {
   '/api/owner/code': typeof ApiOwnerCodeRoute
   '/api/owner/login': typeof ApiOwnerLoginRoute
   '/api/owner/logout': typeof ApiOwnerLogoutRoute
+  '/api/owner/mark-done': typeof ApiOwnerMarkDoneRoute
   '/api/owner/session': typeof ApiOwnerSessionRoute
   '/api/results/admin': typeof ApiResultsAdminRoute
   '/api/results/logout': typeof ApiResultsLogoutRoute
@@ -272,6 +280,7 @@ export interface FileRoutesById {
   '/api/owner/code': typeof ApiOwnerCodeRoute
   '/api/owner/login': typeof ApiOwnerLoginRoute
   '/api/owner/logout': typeof ApiOwnerLogoutRoute
+  '/api/owner/mark-done': typeof ApiOwnerMarkDoneRoute
   '/api/owner/session': typeof ApiOwnerSessionRoute
   '/api/results/admin': typeof ApiResultsAdminRoute
   '/api/results/logout': typeof ApiResultsLogoutRoute
@@ -305,6 +314,7 @@ export interface FileRouteTypes {
     | '/api/owner/code'
     | '/api/owner/login'
     | '/api/owner/logout'
+    | '/api/owner/mark-done'
     | '/api/owner/session'
     | '/api/results/admin'
     | '/api/results/logout'
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/api/owner/code'
     | '/api/owner/login'
     | '/api/owner/logout'
+    | '/api/owner/mark-done'
     | '/api/owner/session'
     | '/api/results/admin'
     | '/api/results/logout'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/api/owner/code'
     | '/api/owner/login'
     | '/api/owner/logout'
+    | '/api/owner/mark-done'
     | '/api/owner/session'
     | '/api/results/admin'
     | '/api/results/logout'
@@ -399,6 +411,7 @@ export interface RootRouteChildren {
   ApiOwnerCodeRoute: typeof ApiOwnerCodeRoute
   ApiOwnerLoginRoute: typeof ApiOwnerLoginRoute
   ApiOwnerLogoutRoute: typeof ApiOwnerLogoutRoute
+  ApiOwnerMarkDoneRoute: typeof ApiOwnerMarkDoneRoute
   ApiOwnerSessionRoute: typeof ApiOwnerSessionRoute
   ApiResultsAdminRoute: typeof ApiResultsAdminRoute
   ApiResultsLogoutRoute: typeof ApiResultsLogoutRoute
@@ -558,6 +571,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOwnerLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/owner/mark-done': {
+      id: '/api/owner/mark-done'
+      path: '/api/owner/mark-done'
+      fullPath: '/api/owner/mark-done'
+      preLoaderRoute: typeof ApiOwnerMarkDoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/owner/session': {
       id: '/api/owner/session'
       path: '/api/owner/session'
@@ -639,6 +659,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOwnerCodeRoute: ApiOwnerCodeRoute,
   ApiOwnerLoginRoute: ApiOwnerLoginRoute,
   ApiOwnerLogoutRoute: ApiOwnerLogoutRoute,
+  ApiOwnerMarkDoneRoute: ApiOwnerMarkDoneRoute,
   ApiOwnerSessionRoute: ApiOwnerSessionRoute,
   ApiResultsAdminRoute: ApiResultsAdminRoute,
   ApiResultsLogoutRoute: ApiResultsLogoutRoute,
