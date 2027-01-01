@@ -105,7 +105,7 @@ describe("skin results portal", () => {
       { type: "link", value: "https://riman.com/myspa/" },
       { type: "text", value: " today." },
     ]);
-    assert.match(DEMO_SKIN_RESULT.notes, /https:\/\/riman\.com\/myspa\//);
+    assert.match(DEMO_SKIN_RESULT.notes, /https:\/\/riman\.com\/myspa\/en-us\/skincare/);
     assert.match(resultsPage, /Shop RIMAN products/);
     assert.match(resultsPage, /step !== "results"/);
   });

@@ -39,7 +39,7 @@ export const SKIN_RESULTS_CODE_MESSAGE =
 export const SKIN_RESULTS_DISCLAIMER =
   "Skin checks are cosmetic, not a medical diagnosis. Recommendations reviewed by our licensed esthetician. Price may vary depending on your requests or skin needs.";
 
-export const RIMAN_SHOP_URL = "https://riman.com/myspa/";
+export const RIMAN_SHOP_URL = "https://riman.com/myspa/en-us/skincare";
 
 export const SKIN_RESULTS_PRODUCTS = [
   { product: "ICD Moisture Cleansing Oil", price: "$36" },

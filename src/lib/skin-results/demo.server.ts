@@ -57,6 +57,6 @@ export const DEMO_SKIN_RESULT: SkinResultRecord = {
     },
   ],
   notes:
-    "Fake demo record for testing the Your Skin Results portal. Not a real client. Shop: https://riman.com/myspa/",
+    "Fake demo record for testing the Your Skin Results portal. Not a real client. Shop: https://riman.com/myspa/en-us/skincare",
   approved: true,
 };
