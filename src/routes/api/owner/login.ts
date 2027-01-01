@@ -4,11 +4,24 @@ import {
   ownerPinMatches,
   ownerSessionCookie,
 } from "@/lib/owner-auth.server";
+import {
+  clearOwnerLoginFailures,
+  ownerLoginLocked,
+  recordOwnerLoginFailure,
+  requestIp,
+} from "@/lib/owner-code.server";
 
 export const Route = createFileRoute("/api/owner/login")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const ip = requestIp(request);
+        if (await ownerLoginLocked(ip)) {
+          return Response.json(
+            { ok: false, message: "Too many tries. Please wait 15 minutes." },
+            { status: 429, headers: { "Cache-Control": "no-store" } },
+          );
+        }
         let body: unknown;
         try {
           body = await request.json();
@@ -19,9 +32,20 @@ export const Route = createFileRoute("/api/owner/login")({
           body && typeof body === "object" && typeof (body as { pin?: unknown }).pin === "string"
             ? (body as { pin: string }).pin
             : "";
-        if (!ownerPinConfigured() || !ownerPinMatches(pin)) {
-          return Response.json({ ok: false, message: "That owner code did not match." }, { status: 401 });
+        if (!(await ownerPinConfigured()) || !(await ownerPinMatches(pin))) {
+          const attempt = await recordOwnerLoginFailure(ip);
+          const locked = attempt.lockedUntil > Date.now();
+          return Response.json(
+            {
+              ok: false,
+              message: locked
+                ? "Too many tries. Please wait 15 minutes."
+                : "That owner code did not match.",
+            },
+            { status: locked ? 429 : 401, headers: { "Cache-Control": "no-store" } },
+          );
         }
+        await clearOwnerLoginFailures(ip);
         return Response.json(
           { ok: true },
           { headers: { "Cache-Control": "no-store", "Set-Cookie": ownerSessionCookie() } },

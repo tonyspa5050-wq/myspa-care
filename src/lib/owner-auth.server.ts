@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { env } from "./env.server.ts";
+import { customOwnerCodeMatches, readCustomOwnerCode } from "./owner-code.server.ts";
 import { readCookie } from "./skin-results/crypto.server.ts";
 
 export const OWNER_COOKIE = "myspa_owner_session";
@@ -20,14 +21,19 @@ function safeEqual(left: string, right: string) {
   return timingSafeEqual(a, b);
 }
 
-export function ownerPinConfigured() {
-  return Boolean(ownerPin() && signingSecret());
+export async function ownerPinConfigured() {
+  if (!signingSecret()) return false;
+  if (await readCustomOwnerCode()) return true;
+  return Boolean(ownerPin());
 }
 
-export function ownerPinMatches(pin: string) {
+export async function ownerPinMatches(pin: string) {
+  const code = pin.trim();
+  if (!code) return false;
+  if (await readCustomOwnerCode()) return customOwnerCodeMatches(code);
   const expected = ownerPin();
   if (!expected) return false;
-  return safeEqual(pin.trim(), expected);
+  return safeEqual(code, expected);
 }
 
 export function signOwnerSession(expiresAt: number) {
