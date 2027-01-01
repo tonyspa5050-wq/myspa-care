@@ -83,7 +83,7 @@ export function upcomingAppointmentsFromIcs(
     .filter((occurrence) => !occurrence.allDay)
     .map((occurrence) => {
       const when = salonDateAndTime(occurrence.start);
-      const split = splitAppointmentSummary(occurrence.summary);
+      const split = splitAppointmentSummary(occurrence.summary.replace(/^✓\s*/, ""));
       return {
         appointment: {
           clientName: split.clientName,
