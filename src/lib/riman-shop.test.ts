@@ -12,7 +12,7 @@ const salon = readFileSync(new URL("../data/salon.ts", import.meta.url), "utf8")
 
 describe("RIMAN referral links", () => {
   it("points shop links at the myspa referral URL", () => {
-    assert.equal(SALON.rimanStore, "https://riman.com/myspa/");
+    assert.equal(SALON.rimanStore, "https://riman.com/myspa/en-us/skincare");
     assert.match(salon, /href: SALON\.rimanStore/);
     assert.doesNotMatch(salon, /bag-management/);
     assert.doesNotMatch(homepage, /myspa\.riman\.com/);
