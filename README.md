@@ -55,4 +55,10 @@ curl -X POST "https://www.myspa.care/api/results/admin" \
 
 A fake demo record for `demo@myspa.care` is created automatically for testing. Do not upload real client data into the repo.
 
+## Owner close out
+
+Anthony opens `/owner`, enters the owner code, and taps **Close out** on a finished visit. The site emails that client a thank-you from `CT Nails & Spa <info@myspa.care>` with Reply-To `info@myspa.care`. The calendar event is then marked with a `✓ ` title prefix and a description line `Closed out — thank-you sent …`. A second tap does not send another email. Client emails and phones stay off the public calendar.
+
+Calendar updates need `GOOGLE_CALENDAR_CLIENT_EMAIL`, `GOOGLE_CALENDAR_PRIVATE_KEY`, and `GOOGLE_CALENDAR_ID`, and that service account must be allowed to edit the salon calendar. The owner code is `OWNER_CALENDAR_PIN`.
+
 Client emails are sent with Resend from `CT Nails & Spa <info@myspa.care>`: skin-results codes, CT Nails booking confirmations, and partner application confirmations. The `myspa.care` domain must be verified in Resend before those emails can be delivered. Salon notices for bookings, partner applications, and Chloe preview bookings still use the existing sendm8 relay to the salon inbox. Chloe preview bookings do not email the client.

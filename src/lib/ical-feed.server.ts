@@ -23,6 +23,10 @@ export function salonIcalUrl() {
   return icalUrl;
 }
 
+export function clearIcalCache() {
+  cached = null;
+}
+
 export async function fetchIcalText(url: string) {
   if (cached && cached.url === url && Date.now() - cached.fetchedAt < CACHE_MS) {
     return cached.text;

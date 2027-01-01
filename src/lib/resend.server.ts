@@ -14,7 +14,7 @@ function resendErrorMessage(status: number, body: unknown) {
 }
 
 export async function sendClientEmail(
-  message: { to: string; subject: string; text: string; html: string },
+  message: { to: string; subject: string; text: string; html: string; replyTo?: string },
   options: { fetch?: typeof fetch } = {},
 ): Promise<ClientEmailResult> {
   const key = env("RESEND_API_KEY");
@@ -36,6 +36,7 @@ export async function sendClientEmail(
         subject: message.subject,
         html: message.html,
         text: message.text,
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
       }),
     });
     const body = await response.json().catch(() => null);

@@ -20,8 +20,13 @@ import { Route as ApiBookingRouteImport } from './routes/api/booking'
 import { Route as ApiCalendarRouteImport } from './routes/api/calendar'
 import { Route as ApiPartnerRouteImport } from './routes/api/partner'
 import { Route as ApiPartnerBookingRouteImport } from './routes/api/partner-booking'
+import { Route as OwnerIndexRouteImport } from './routes/owner/index'
+import { Route as OwnerCalendarRouteImport } from './routes/owner/calendar'
 import { Route as PartnersIndexRouteImport } from './routes/partners/index'
 import { Route as PartnersTermsRouteImport } from './routes/partners/terms'
+import { Route as ApiOwnerCalendarRouteImport } from './routes/api/owner/calendar'
+import { Route as ApiOwnerCloseOutRouteImport } from './routes/api/owner/close-out'
+import { Route as ApiOwnerLoginRouteImport } from './routes/api/owner/login'
 import { Route as ApiResultsAdminRouteImport } from './routes/api/results/admin'
 import { Route as ApiResultsLogoutRouteImport } from './routes/api/results/logout'
 import { Route as ApiResultsRequestRouteImport } from './routes/api/results/request'
@@ -85,6 +90,16 @@ const ApiPartnerBookingRoute = ApiPartnerBookingRouteImport.update({
   path: '/api/partner-booking',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OwnerIndexRoute = OwnerIndexRouteImport.update({
+  id: '/owner/',
+  path: '/owner/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OwnerCalendarRoute = OwnerCalendarRouteImport.update({
+  id: '/owner/calendar',
+  path: '/owner/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PartnersIndexRoute = PartnersIndexRouteImport.update({
   id: '/partners/',
   path: '/partners/',
@@ -93,6 +108,21 @@ const PartnersIndexRoute = PartnersIndexRouteImport.update({
 const PartnersTermsRoute = PartnersTermsRouteImport.update({
   id: '/partners/terms',
   path: '/partners/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOwnerCalendarRoute = ApiOwnerCalendarRouteImport.update({
+  id: '/api/owner/calendar',
+  path: '/api/owner/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOwnerCloseOutRoute = ApiOwnerCloseOutRouteImport.update({
+  id: '/api/owner/close-out',
+  path: '/api/owner/close-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOwnerLoginRoute = ApiOwnerLoginRouteImport.update({
+  id: '/api/owner/login',
+  path: '/api/owner/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiResultsAdminRoute = ApiResultsAdminRouteImport.update({
@@ -145,8 +175,13 @@ export interface FileRoutesByFullPath {
   '/api/calendar': typeof ApiCalendarRoute
   '/api/partner': typeof ApiPartnerRoute
   '/api/partner-booking': typeof ApiPartnerBookingRoute
+  '/owner/calendar': typeof OwnerCalendarRoute
   '/partners/terms': typeof PartnersTermsRoute
+  '/owner/': typeof OwnerIndexRoute
   '/partners/': typeof PartnersIndexRoute
+  '/api/owner/calendar': typeof ApiOwnerCalendarRoute
+  '/api/owner/close-out': typeof ApiOwnerCloseOutRoute
+  '/api/owner/login': typeof ApiOwnerLoginRoute
   '/api/results/admin': typeof ApiResultsAdminRoute
   '/api/results/logout': typeof ApiResultsLogoutRoute
   '/api/results/request': typeof ApiResultsRequestRoute
@@ -167,8 +202,13 @@ export interface FileRoutesByTo {
   '/api/calendar': typeof ApiCalendarRoute
   '/api/partner': typeof ApiPartnerRoute
   '/api/partner-booking': typeof ApiPartnerBookingRoute
+  '/owner/calendar': typeof OwnerCalendarRoute
   '/partners/terms': typeof PartnersTermsRoute
+  '/owner': typeof OwnerIndexRoute
   '/partners': typeof PartnersIndexRoute
+  '/api/owner/calendar': typeof ApiOwnerCalendarRoute
+  '/api/owner/close-out': typeof ApiOwnerCloseOutRoute
+  '/api/owner/login': typeof ApiOwnerLoginRoute
   '/api/results/admin': typeof ApiResultsAdminRoute
   '/api/results/logout': typeof ApiResultsLogoutRoute
   '/api/results/request': typeof ApiResultsRequestRoute
@@ -190,8 +230,13 @@ export interface FileRoutesById {
   '/api/calendar': typeof ApiCalendarRoute
   '/api/partner': typeof ApiPartnerRoute
   '/api/partner-booking': typeof ApiPartnerBookingRoute
+  '/owner/calendar': typeof OwnerCalendarRoute
   '/partners/terms': typeof PartnersTermsRoute
+  '/owner/': typeof OwnerIndexRoute
   '/partners/': typeof PartnersIndexRoute
+  '/api/owner/calendar': typeof ApiOwnerCalendarRoute
+  '/api/owner/close-out': typeof ApiOwnerCloseOutRoute
+  '/api/owner/login': typeof ApiOwnerLoginRoute
   '/api/results/admin': typeof ApiResultsAdminRoute
   '/api/results/logout': typeof ApiResultsLogoutRoute
   '/api/results/request': typeof ApiResultsRequestRoute
@@ -214,8 +259,13 @@ export interface FileRouteTypes {
     | '/api/calendar'
     | '/api/partner'
     | '/api/partner-booking'
+    | '/owner/calendar'
     | '/partners/terms'
+    | '/owner/'
     | '/partners/'
+    | '/api/owner/calendar'
+    | '/api/owner/close-out'
+    | '/api/owner/login'
     | '/api/results/admin'
     | '/api/results/logout'
     | '/api/results/request'
@@ -236,8 +286,13 @@ export interface FileRouteTypes {
     | '/api/calendar'
     | '/api/partner'
     | '/api/partner-booking'
+    | '/owner/calendar'
     | '/partners/terms'
+    | '/owner'
     | '/partners'
+    | '/api/owner/calendar'
+    | '/api/owner/close-out'
+    | '/api/owner/login'
     | '/api/results/admin'
     | '/api/results/logout'
     | '/api/results/request'
@@ -258,8 +313,13 @@ export interface FileRouteTypes {
     | '/api/calendar'
     | '/api/partner'
     | '/api/partner-booking'
+    | '/owner/calendar'
     | '/partners/terms'
+    | '/owner/'
     | '/partners/'
+    | '/api/owner/calendar'
+    | '/api/owner/close-out'
+    | '/api/owner/login'
     | '/api/results/admin'
     | '/api/results/logout'
     | '/api/results/request'
@@ -281,8 +341,13 @@ export interface RootRouteChildren {
   ApiCalendarRoute: typeof ApiCalendarRoute
   ApiPartnerRoute: typeof ApiPartnerRoute
   ApiPartnerBookingRoute: typeof ApiPartnerBookingRoute
+  OwnerCalendarRoute: typeof OwnerCalendarRoute
   PartnersTermsRoute: typeof PartnersTermsRoute
+  OwnerIndexRoute: typeof OwnerIndexRoute
   PartnersIndexRoute: typeof PartnersIndexRoute
+  ApiOwnerCalendarRoute: typeof ApiOwnerCalendarRoute
+  ApiOwnerCloseOutRoute: typeof ApiOwnerCloseOutRoute
+  ApiOwnerLoginRoute: typeof ApiOwnerLoginRoute
   ApiResultsAdminRoute: typeof ApiResultsAdminRoute
   ApiResultsLogoutRoute: typeof ApiResultsLogoutRoute
   ApiResultsRequestRoute: typeof ApiResultsRequestRoute
@@ -371,6 +436,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPartnerBookingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/owner/': {
+      id: '/owner/'
+      path: '/owner'
+      fullPath: '/owner/'
+      preLoaderRoute: typeof OwnerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/owner/calendar': {
+      id: '/owner/calendar'
+      path: '/owner/calendar'
+      fullPath: '/owner/calendar'
+      preLoaderRoute: typeof OwnerCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/partners/': {
       id: '/partners/'
       path: '/partners'
@@ -383,6 +462,27 @@ declare module '@tanstack/react-router' {
       path: '/partners/terms'
       fullPath: '/partners/terms'
       preLoaderRoute: typeof PartnersTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner/calendar': {
+      id: '/api/owner/calendar'
+      path: '/api/owner/calendar'
+      fullPath: '/api/owner/calendar'
+      preLoaderRoute: typeof ApiOwnerCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner/close-out': {
+      id: '/api/owner/close-out'
+      path: '/api/owner/close-out'
+      fullPath: '/api/owner/close-out'
+      preLoaderRoute: typeof ApiOwnerCloseOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner/login': {
+      id: '/api/owner/login'
+      path: '/api/owner/login'
+      fullPath: '/api/owner/login'
+      preLoaderRoute: typeof ApiOwnerLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/results/admin': {
@@ -449,8 +549,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCalendarRoute: ApiCalendarRoute,
   ApiPartnerRoute: ApiPartnerRoute,
   ApiPartnerBookingRoute: ApiPartnerBookingRoute,
+  OwnerCalendarRoute: OwnerCalendarRoute,
   PartnersTermsRoute: PartnersTermsRoute,
+  OwnerIndexRoute: OwnerIndexRoute,
   PartnersIndexRoute: PartnersIndexRoute,
+  ApiOwnerCalendarRoute: ApiOwnerCalendarRoute,
+  ApiOwnerCloseOutRoute: ApiOwnerCloseOutRoute,
+  ApiOwnerLoginRoute: ApiOwnerLoginRoute,
   ApiResultsAdminRoute: ApiResultsAdminRoute,
   ApiResultsLogoutRoute: ApiResultsLogoutRoute,
   ApiResultsRequestRoute: ApiResultsRequestRoute,
