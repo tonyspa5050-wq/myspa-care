@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  OwnerHomeLink,
+  OwnerIdleWarning,
+  OwnerLogOutButton,
+  useOwnerIdleLogout,
+} from "@/components/owner-session-controls";
 import type { OwnerAppointment } from "@/lib/close-out";
 
 export const Route = createFileRoute("/owner/calendar")({
@@ -18,6 +24,10 @@ function OwnerCalendarPage() {
   const [pending, setPending] = useState<OwnerAppointment | null>(null);
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState("");
+  const signedIn = status === "ready" || status === "loading" || status === "error";
+  const { idleWarning, keepSignedIn, logOut } = useOwnerIdleLogout(
+    status === "ready" || status === "error",
+  );
 
   async function load() {
     const response = await fetch("/api/owner/calendar", { cache: "no-store" });
@@ -67,6 +77,24 @@ function OwnerCalendarPage() {
         When a service is finished, tap Close out. The client gets a thank-you email.
       </p>
 
+      {signedIn ? (
+        <div className="mt-5 grid gap-3">
+          <OwnerLogOutButton onLogOut={logOut} />
+          <OwnerHomeLink />
+          <Link
+            to="/owner"
+            className="inline-flex min-h-14 items-center justify-center rounded-full border border-line bg-paper px-5 text-lg font-medium"
+          >
+            Change owner code
+          </Link>
+          <OwnerIdleWarning visible={idleWarning} onKeepSignedIn={keepSignedIn} />
+        </div>
+      ) : (
+        <div className="mt-5">
+          <OwnerHomeLink />
+        </div>
+      )}
+
       {status === "signed-out" ? (
         <p className="mt-6 text-lg">
           <Link to="/owner" className="text-wine underline-offset-4 hover:underline">
@@ -108,6 +136,13 @@ function OwnerCalendarPage() {
             </li>
           ))}
         </ol>
+      ) : null}
+
+      {status === "ready" ? (
+        <div className="mt-8 grid gap-3">
+          <OwnerHomeLink />
+          <OwnerLogOutButton onLogOut={logOut} />
+        </div>
       ) : null}
 
       {pending ? (
