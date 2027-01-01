@@ -24,14 +24,17 @@ export const Route = createFileRoute("/api/closeouts")({
           {
             ok: true,
             date,
-            closeouts: records.map((record) => ({
-              eventId: record.eventId,
-              email: record.email,
-              firstName: record.firstName,
-              service: record.service,
-              appointmentDate: record.appointmentDate,
-              closedOutAt: record.closedOutAt,
-            })),
+            closeouts: records
+              .filter((record) => record.email)
+              .map((record) => ({
+                eventId: record.eventId,
+                email: record.email,
+                firstName: record.firstName,
+                service: record.service,
+                appointmentDate: record.appointmentDate,
+                closedOutAt: record.closedOutAt,
+                source: record.source ?? "",
+              })),
           },
           { headers: { "Cache-Control": "no-store" } },
         );

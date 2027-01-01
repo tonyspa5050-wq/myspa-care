@@ -32,6 +32,7 @@ type RawEvent = {
 };
 
 export type ScheduledOccurrence = {
+  uid: string;
   start: Date;
   end: Date;
   summary: string;
@@ -286,6 +287,7 @@ function collectOccurrences(icsText: string, windowStart: Date, windowEnd: Date)
       const end = eventEnd(event);
       if (start && end && start < windowEnd && end > windowStart) {
         occurrences.push({
+          uid: event.uid,
           start,
           end,
           summary: event.summary,
@@ -299,6 +301,7 @@ function collectOccurrences(icsText: string, windowStart: Date, windowEnd: Date)
       const key = `${event.uid}|${occurrenceKey(occurrence.start)}`;
       if (event.rrule && exceptionKeys.has(key)) continue;
       occurrences.push({
+        uid: event.uid,
         start: occurrence.start,
         end: occurrence.end,
         summary: event.summary,

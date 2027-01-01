@@ -10,6 +10,7 @@ export type CloseOutRecord = {
   appointmentDate: string;
   closedOutAt: string;
   status: "sending" | "sent";
+  source?: string;
 };
 
 const memory = new Map<string, string>();
@@ -93,7 +94,8 @@ function parseRecord(raw: string | null) {
   if (!raw) return null;
   try {
     const record = JSON.parse(raw) as CloseOutRecord;
-    if (!record?.eventId || !record.email || !record.appointmentDate) return null;
+    if (!record?.eventId || !record.appointmentDate) return null;
+    if (typeof record.email !== "string") record.email = "";
     return record;
   } catch {
     return null;

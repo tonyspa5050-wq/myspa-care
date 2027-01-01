@@ -74,7 +74,8 @@ describe("close out thank-you", () => {
 
   it("keeps a closed-out visit from being treated as a fresh appointment", () => {
     assert.equal(isClosedOut("Kendall Bush — Gel-X Fill-In", "Closed out — thank-you sent"), true);
-    assert.match(ownerPage, /✓ Closed out — thank-you sent/);
+    assert.match(ownerPage, /Completed ✓/);
+    assert.match(ownerPage, /Mark done \(no email\)/);
   });
 
   it("keeps the public calendar free of the close-out mark, emails, and phones", () => {
@@ -82,10 +83,13 @@ describe("close out thank-you", () => {
     const payload = publicCalendarPayload(appointments);
     const json = JSON.stringify(payload);
     assert.equal(appointments.some((item) => item.clientName === "Kendall Bush"), true);
+    assert.equal(appointments.find((item) => item.clientName === "Kendall Bush")?.completed, true);
     assert.equal(json.includes("✓"), false);
     assert.equal(json.includes("elana@example.com"), false);
     assert.equal(json.includes("470-555-0100"), false);
+    assert.equal(payload.appointments.every((item) => item.completed === true || item.completed === false), true);
     assert.doesNotMatch(calendarPage, /Close out/);
+    assert.match(calendarPage, /Completed ✓/);
   });
 
   it("writes the thank-you email with review links and a booking button", () => {
@@ -106,6 +110,11 @@ describe("close out thank-you", () => {
     assert.match(closeOutsApi, /adminAuthorized/);
     assert.match(closeOutsApi, /date=YYYY-MM-DD/);
     assert.match(closeOutServer, /claimCloseOut/);
+    assert.match(closeOutServer, /owner mark done/);
+    assert.doesNotMatch(
+      readFileSync(new URL("./close-out.server.ts", import.meta.url), "utf8").split("markAppointmentDone")[1] ?? "",
+      /sendClientEmail/,
+    );
     assert.doesNotMatch(closeOutServer, /patchCalendarEvent|googleapis/);
   });
 

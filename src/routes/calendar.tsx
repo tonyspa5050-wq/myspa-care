@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SALON } from "@/data/salon";
-import type { PublicAppointment } from "@/lib/calendar-schedule";
+import type { PublicCalendarAppointment } from "@/lib/calendar-schedule";
 
 export const Route = createFileRoute("/calendar")({
   component: CalendarPage,
@@ -9,13 +9,13 @@ export const Route = createFileRoute("/calendar")({
 
 type CalendarResponse = {
   calendarConnected: boolean;
-  appointments: PublicAppointment[];
+  appointments: PublicCalendarAppointment[];
 };
 
 function CalendarPage() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [calendarConnected, setCalendarConnected] = useState(false);
-  const [appointments, setAppointments] = useState<PublicAppointment[]>([]);
+  const [appointments, setAppointments] = useState<PublicCalendarAppointment[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,12 +105,17 @@ function CalendarPage() {
             {appointments.map((appointment, index) => (
               <li
                 key={`${appointment.date}-${appointment.time}-${appointment.clientName}-${index}`}
-                className="rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-6"
+                className={`rounded-[1.5rem] bg-paper p-5 ring-1 ring-line sm:p-6 ${
+                  appointment.completed ? "opacity-60 grayscale" : ""
+                }`}
               >
                 <p className="text-xs font-medium tracking-[0.16em] text-wine uppercase">
                   {appointment.date}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-medium">{appointment.clientName}</h2>
+                {appointment.completed ? (
+                  <p className="mt-2 text-sm font-medium text-muted">Completed ✓</p>
+                ) : null}
                 <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl bg-bg px-4 py-3">
                     <dt className="text-xs font-medium tracking-[0.16em] text-wine uppercase">Time</dt>
