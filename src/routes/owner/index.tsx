@@ -1,5 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  OwnerHomeLink,
+  OwnerIdleWarning,
+  OwnerLogOutButton,
+  useOwnerIdleLogout,
+} from "@/components/owner-session-controls";
 
 export const Route = createFileRoute("/owner/")({
   component: OwnerSignInPage,
@@ -21,6 +27,7 @@ function OwnerSignInPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const { idleWarning, keepSignedIn, logOut } = useOwnerIdleLogout(signedIn);
 
   useEffect(() => {
     void fetch("/api/owner/session", { cache: "no-store" })
@@ -86,6 +93,9 @@ function OwnerSignInPage() {
       </h1>
       {signedIn ? (
         <div className="mt-6 grid gap-5">
+          <OwnerLogOutButton onLogOut={logOut} />
+          <OwnerHomeLink />
+          <OwnerIdleWarning visible={idleWarning} onKeepSignedIn={keepSignedIn} />
           <Link
             to="/owner/calendar"
             className="inline-flex min-h-14 items-center justify-center rounded-full bg-wine px-5 text-lg font-medium text-on-wine"
@@ -142,6 +152,8 @@ function OwnerSignInPage() {
             {message ? <p className="mt-3 text-base">{message}</p> : null}
             {error ? <p className="mt-3 text-base text-wine">{error}</p> : null}
           </form>
+          <OwnerHomeLink />
+          <OwnerLogOutButton onLogOut={logOut} />
         </div>
       ) : (
         <>
@@ -167,6 +179,9 @@ function OwnerSignInPage() {
             </button>
             {error ? <p className="mt-3 text-base text-wine">{error}</p> : null}
           </form>
+          <div className="mt-5">
+            <OwnerHomeLink />
+          </div>
         </>
       )}
     </main>

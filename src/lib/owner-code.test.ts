@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { ownerPinMatches } from "./owner-auth.server.ts";
+import { OWNER_HOME_URL, OWNER_IDLE_MS, OWNER_IDLE_WARNING_MS } from "./owner-privacy.ts";
 import {
   clearOwnerLoginFailures,
   customOwnerCodeMatches,
@@ -12,8 +13,15 @@ import {
 } from "./owner-code.server.ts";
 
 const ownerPage = readFileSync(new URL("../routes/owner/index.tsx", import.meta.url), "utf8");
+const calendarPage = readFileSync(new URL("../routes/owner/calendar.tsx", import.meta.url), "utf8");
 const loginApi = readFileSync(new URL("../routes/api/owner/login.ts", import.meta.url), "utf8");
 const codeApi = readFileSync(new URL("../routes/api/owner/code.ts", import.meta.url), "utf8");
+const logoutApi = readFileSync(new URL("../routes/api/owner/logout.ts", import.meta.url), "utf8");
+const sessionControls = readFileSync(
+  new URL("../components/owner-session-controls.tsx", import.meta.url),
+  "utf8",
+);
+const ownerPrivacy = readFileSync(new URL("./owner-privacy.ts", import.meta.url), "utf8");
 
 describe("owner code", () => {
   it("stores only a salted hash and uses it instead of the fallback pin", async () => {
@@ -71,5 +79,21 @@ describe("owner code", () => {
     assert.match(loginApi, /ownerLoginLocked/);
     assert.match(codeApi, /ownerAuthorized/);
     assert.match(codeApi, /OWNER_CODE_MIN_LENGTH/);
+  });
+
+  it("lets a signed-in owner log out, go home, and idle out after 10 minutes", () => {
+    assert.match(ownerPage, /OwnerLogOutButton/);
+    assert.match(ownerPage, /OwnerHomeLink/);
+    assert.equal((ownerPage.match(/<OwnerLogOutButton/g) ?? []).length, 2);
+    assert.match(calendarPage, /OwnerLogOutButton/);
+    assert.equal(OWNER_IDLE_MS, 10 * 60 * 1000);
+    assert.equal(OWNER_IDLE_WARNING_MS, 30 * 1000);
+    assert.equal(OWNER_HOME_URL, "https://www.myspa.care/");
+    assert.match(ownerPrivacy, /Still there\? You'll be logged out for privacy\./);
+    assert.match(sessionControls, /OWNER_HOME_URL/);
+    assert.match(sessionControls, /\/api\/owner\/logout/);
+    assert.match(sessionControls, /OWNER_IDLE_MS/);
+    assert.match(logoutApi, /clearOwnerSessionCookie/);
+    assert.match(logoutApi, /Cache-Control": "no-store"/);
   });
 });
