@@ -6,6 +6,7 @@ import { ClientReviews } from "@/components/client-reviews";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { HeroMedia } from "@/components/hero-media";
 import { RimanLink, ShopRimanNote } from "@/components/riman-shop";
+import { RimanWatermark } from "@/components/riman-watermark";
 import { SiteFooter, SiteHeader, type ShopView } from "@/components/site-header";
 import { ZellePayQr } from "@/components/zelle-pay-qr";
 import {
@@ -670,7 +671,9 @@ function ServiceButton({
 
 function ProductsShop() {
   return (
-    <div className="mt-8">
+    <div className="relative isolate mt-8 overflow-hidden rounded-[1.6rem] px-1 py-1">
+      <RimanWatermark />
+      <div className="relative z-10">
       <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Shop</p>
       <h2 className="mt-2 font-display text-4xl font-medium tracking-tight">Products</h2>
       <p className="mt-2 max-w-2xl text-muted">
@@ -715,6 +718,7 @@ function ProductsShop() {
           </li>
         ))}
       </ul>
+      </div>
     </div>
   );
 }

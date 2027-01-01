@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { RimanWatermark } from "@/components/riman-watermark";
 import { SiteHeader } from "@/components/site-header";
 import { metricNote, OVERALL_SCORE_SCALE } from "@/lib/skin-results/metrics";
 import { splitNoteLinks } from "@/lib/skin-results/notes";
@@ -234,7 +235,9 @@ function ResultsPage() {
   const signedIn = step === "results" && Boolean(result);
 
   return (
-    <div className="min-h-dvh text-ink">
+    <div className="relative isolate min-h-dvh text-ink">
+      <RimanWatermark />
+      <div className="relative z-10">
       <SiteHeader variant="page" />
       <main className="mx-auto max-w-3xl px-4 pt-[calc(var(--site-header-h)+1.5rem)] pb-28 sm:px-6">
         <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Private client page</p>
@@ -405,6 +408,7 @@ function ResultsPage() {
           </button>
         </div>
       ) : null}
+      </div>
     </div>
   );
 }
