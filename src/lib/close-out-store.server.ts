@@ -33,9 +33,11 @@ function dayKey(date: string, eventId: string) {
 
 async function readKey(key: string) {
   if (blobEnabled()) {
-    const { get } = await import("@vercel/blob");
+    const { get, head } = await import("@vercel/blob");
     try {
-      const result = await get(key, { access: "private", useCache: false });
+      const info = await head(key);
+      if (!info?.url) return null;
+      const result = await get(info.url, { access: "private", useCache: false });
       if (!result || result.statusCode !== 200 || !result.stream) return null;
       return await new Response(result.stream).text();
     } catch {
