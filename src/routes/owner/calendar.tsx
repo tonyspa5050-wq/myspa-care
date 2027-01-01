@@ -90,7 +90,7 @@ function OwnerCalendarPage() {
                 {appointment.time} Eastern · {appointment.service}
               </p>
               {appointment.closedOut ? (
-                <p className="mt-4 text-lg font-medium">Closed out — thank-you sent</p>
+                <p className="mt-4 text-lg font-medium">✓ Closed out — thank-you sent</p>
               ) : appointment.emailBlocked ? (
                 <p className="mt-4 text-lg">This visit is not emailed.</p>
               ) : !appointment.hasEmail ? (

@@ -18,6 +18,7 @@ import { Route as ResultsRouteImport } from './routes/results'
 import { Route as ApiAvailabilityRouteImport } from './routes/api/availability'
 import { Route as ApiBookingRouteImport } from './routes/api/booking'
 import { Route as ApiCalendarRouteImport } from './routes/api/calendar'
+import { Route as ApiCloseoutsRouteImport } from './routes/api/closeouts'
 import { Route as ApiPartnerRouteImport } from './routes/api/partner'
 import { Route as ApiPartnerBookingRouteImport } from './routes/api/partner-booking'
 import { Route as OwnerIndexRouteImport } from './routes/owner/index'
@@ -78,6 +79,11 @@ const ApiBookingRoute = ApiBookingRouteImport.update({
 const ApiCalendarRoute = ApiCalendarRouteImport.update({
   id: '/api/calendar',
   path: '/api/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCloseoutsRoute = ApiCloseoutsRouteImport.update({
+  id: '/api/closeouts',
+  path: '/api/closeouts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPartnerRoute = ApiPartnerRouteImport.update({
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
+  '/api/closeouts': typeof ApiCloseoutsRoute
   '/api/partner': typeof ApiPartnerRoute
   '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/owner/calendar': typeof OwnerCalendarRoute
@@ -200,6 +207,7 @@ export interface FileRoutesByTo {
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
+  '/api/closeouts': typeof ApiCloseoutsRoute
   '/api/partner': typeof ApiPartnerRoute
   '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/owner/calendar': typeof OwnerCalendarRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/booking': typeof ApiBookingRoute
   '/api/calendar': typeof ApiCalendarRoute
+  '/api/closeouts': typeof ApiCloseoutsRoute
   '/api/partner': typeof ApiPartnerRoute
   '/api/partner-booking': typeof ApiPartnerBookingRoute
   '/owner/calendar': typeof OwnerCalendarRoute
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
+    | '/api/closeouts'
     | '/api/partner'
     | '/api/partner-booking'
     | '/owner/calendar'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
+    | '/api/closeouts'
     | '/api/partner'
     | '/api/partner-booking'
     | '/owner/calendar'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '/api/availability'
     | '/api/booking'
     | '/api/calendar'
+    | '/api/closeouts'
     | '/api/partner'
     | '/api/partner-booking'
     | '/owner/calendar'
@@ -339,6 +351,7 @@ export interface RootRouteChildren {
   ApiAvailabilityRoute: typeof ApiAvailabilityRoute
   ApiBookingRoute: typeof ApiBookingRoute
   ApiCalendarRoute: typeof ApiCalendarRoute
+  ApiCloseoutsRoute: typeof ApiCloseoutsRoute
   ApiPartnerRoute: typeof ApiPartnerRoute
   ApiPartnerBookingRoute: typeof ApiPartnerBookingRoute
   OwnerCalendarRoute: typeof OwnerCalendarRoute
@@ -420,6 +433,13 @@ declare module '@tanstack/react-router' {
       path: '/api/calendar'
       fullPath: '/api/calendar'
       preLoaderRoute: typeof ApiCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/closeouts': {
+      id: '/api/closeouts'
+      path: '/api/closeouts'
+      fullPath: '/api/closeouts'
+      preLoaderRoute: typeof ApiCloseoutsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/partner': {
@@ -547,6 +567,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAvailabilityRoute: ApiAvailabilityRoute,
   ApiBookingRoute: ApiBookingRoute,
   ApiCalendarRoute: ApiCalendarRoute,
+  ApiCloseoutsRoute: ApiCloseoutsRoute,
   ApiPartnerRoute: ApiPartnerRoute,
   ApiPartnerBookingRoute: ApiPartnerBookingRoute,
   OwnerCalendarRoute: OwnerCalendarRoute,

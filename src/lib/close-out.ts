@@ -244,7 +244,7 @@ export function ownerAppointmentsFromIcs(icsText: string, now = new Date()): Own
           date: when.date,
           time: when.time,
           service: split.service,
-          closedOut: isClosedOut(event.summary, event.description),
+          closedOut: false,
           hasEmail: Boolean(email) && !isBlockedClientEmail(email),
           emailBlocked: isBlockedClientEmail(email),
         } satisfies OwnerAppointment,
