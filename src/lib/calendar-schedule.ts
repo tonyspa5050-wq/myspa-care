@@ -113,11 +113,16 @@ export type PublicCalendarAppointment = {
   completed: boolean;
 };
 
+export function publicFirstName(clientName: string) {
+  const first = clientName.trim().split(/\s+/)[0] ?? "";
+  return first || "Client";
+}
+
 export function publicCalendarPayload(appointments: PublicAppointment[]) {
   return {
     calendarConnected: true as const,
     appointments: appointments.map((appointment) => ({
-      clientName: appointment.clientName,
+      clientName: publicFirstName(appointment.clientName),
       date: appointment.date,
       time: appointment.time,
       service: appointment.service,
