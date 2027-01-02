@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   DEFAULT_SCHEDULED_SERVICE,
   publicCalendarPayload,
+  publicFirstName,
   sanitizePublicText,
   splitAppointmentSummary,
   upcomingAppointmentsFromIcs,
@@ -183,6 +184,11 @@ describe("upcomingAppointmentsFromIcs", () => {
     assert.equal(json.includes(PRIVATE_NOTE), false);
     assert.equal(json.includes("Secret Street"), false);
     assert.equal(json.includes("Past Client"), false);
+    assert.equal(payload.appointments.some((item) => item.clientName === "Brenda"), true);
+    assert.equal(json.includes("Brenda Bell"), false);
+    assert.equal(json.includes("Kendall Bush"), false);
+    assert.equal(publicFirstName("  "), "Client");
+    assert.equal(publicFirstName("Olivia Robinson"), "Olivia");
     assert.equal(json.includes("Canceled Client"), false);
     assert.equal(json.includes("Closed block"), false);
     assert.equal(

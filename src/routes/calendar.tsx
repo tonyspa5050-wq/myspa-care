@@ -61,7 +61,7 @@ function CalendarPage() {
         <p className="text-xs font-medium tracking-[0.18em] text-wine uppercase">Booked visits</p>
         <h1 className="mt-2 font-display text-3xl font-medium">Our Calendar Now</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          See who is already booked for the next 30 days. Each visit lists the client name, date,
+          See who is already booked for the next 30 days. Each visit lists the first name, date,
           time, and selected service.
         </p>
         <a

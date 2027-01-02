@@ -84,6 +84,9 @@ describe("close out thank-you", () => {
     const json = JSON.stringify(payload);
     assert.equal(appointments.some((item) => item.clientName === "Kendall Bush"), true);
     assert.equal(appointments.find((item) => item.clientName === "Kendall Bush")?.completed, true);
+    assert.equal(payload.appointments.some((item) => item.clientName === "Kendall"), true);
+    assert.equal(json.includes("Kendall Bush"), false);
+    assert.match(calendarPage, /first name/);
     assert.equal(json.includes("✓"), false);
     assert.equal(json.includes("elana@example.com"), false);
     assert.equal(json.includes("470-555-0100"), false);
